@@ -4,7 +4,53 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+
+
 class Flat extends Model
 {
-    //
+    protected $fillable = [
+        'user_id',
+        'neighborhood_id',
+        'title',
+        'description',
+        'address',
+        'rooms',
+        'beds',
+        'bathrooms',
+        'max_guests',
+        'price_per_night',
+        'cleaning_fee',
+        'min_nights',
+        'is_published',
+    ];
+
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
+    public function neighborhood()
+    {
+        return $this->belongsTo(Neighborhood::class);
+    }
+    public function photos()
+    {
+        return $this->hasMany(Photo::class);
+    }
+    public function amenities()
+    {
+        return $this->belongsToMany(Amenity::class);
+    }
+    public function bookings()
+    {
+        return $this->hasMany(Booking::class);
+    }
+    public function pricePeriods()
+    {
+        return $this->hasMany(PricePeriod::class);
+    }
+    public function blockedDates()
+    {
+        return $this->hasMany(BlockedDate::class);
+    }
 }
