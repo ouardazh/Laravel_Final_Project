@@ -3,11 +3,13 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 
 
 class Flat extends Model
 {
+    use HasFactory;
     protected $fillable = [
         'user_id',
         'neighborhood_id',
@@ -52,5 +54,10 @@ class Flat extends Model
     public function blockedDates()
     {
         return $this->hasMany(BlockedDate::class);
+    }
+
+    public function favoritedByUsers()
+    {
+        return $this->belongsToMany(User::class, 'favorites');
     }
 }
