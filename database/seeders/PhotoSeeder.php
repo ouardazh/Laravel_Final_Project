@@ -10,19 +10,30 @@ class PhotoSeeder extends Seeder
 {
     public function run(): void
     {
-        foreach (Flat::all() as $flat) {
+        $images = [
+            'flats/apartment-1.jpg',
+            'flats/apartment-2.jpg',
+            'flats/apartment-3.jpg',
+        ];
 
-            if ($flat->photos()->exists()) {
+        foreach (Flat::all() as $flat) {
+            $photos = $flat->photos()->orderBy('position')->get();
+
+            if ($photos->isEmpty()) {
+                foreach ($images as $index => $image) {
+                    Photo::create([
+                        'flat_id' => $flat->id,
+                        'path' => $image,
+                        'position' => $index + 1,
+                    ]);
+                }
+
                 continue;
             }
 
-            $numberOfPhotos = fake()->numberBetween(3, 6);
-
-            for ($i = 1; $i <= $numberOfPhotos; $i++) {
-                Photo::create([
-                    'flat_id' => $flat->id,
-                    'path' => 'flats/' . fake()->uuid() . '.jpg',
-                    'position' => $i,
+            foreach ($photos as $index => $photo) {
+                $photo->update([
+                    'path' => $images[$index % count($images)],
                 ]);
             }
         }

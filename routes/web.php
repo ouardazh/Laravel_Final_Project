@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\ApartmentController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,6 +16,18 @@ Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+
+    Route::get('/owner/neighborhoods', [ApartmentController::class, 'neighborhoods']);
+
+    Route::post('/owner/apartments', [ApartmentController::class, 'store']);
 });
+
+
+Route::get('/owner/apartments/create', function () {
+    abort_unless(auth()->user()->hasRole('owner'), 403);
+
+    return view('owner');
+})->middleware('auth')->name('owner.apartments.create');
+
 
 require __DIR__.'/auth.php';
