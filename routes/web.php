@@ -3,9 +3,22 @@
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApartmentController;
+use App\Models\Flat;
+use App\Models\Neighborhood;
 
 Route::get('/', function () {
-    return view('welcome');
+    $apartments = Flat::with(['neighborhood', 'photos'])
+        ->where('is_published', true)
+        ->latest()
+        ->take(6)
+        ->get();
+
+
+        $neighborhoods = Neighborhood::latest()
+        ->take(6)
+        ->get();
+
+    return view('welcome', compact('apartments', 'neighborhoods'));
 });
 
 Route::get('/dashboard', function () {
