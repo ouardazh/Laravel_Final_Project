@@ -5,6 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\ApartmentController;
 use App\Models\Flat;
 use App\Models\Neighborhood;
+use App\Http\Controllers\FlatController;
 
 Route::get('/', function () {
     $apartments = Flat::with(['neighborhood', 'photos'])
@@ -20,6 +21,8 @@ Route::get('/', function () {
 
     return view('welcome', compact('apartments', 'neighborhoods'));
 });
+
+Route::get('/flats', [FlatController::class, 'index'])->name('flats.index');
 
 Route::get('/dashboard', function () {
     return view('dashboard');
