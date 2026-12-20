@@ -18,9 +18,13 @@ class BookingController extends Controller
             'guests' => ['required', 'integer', 'min:1', 'max:' . $flat->max_guests],
         ]);
 
-        // Calculate nights
-        $nights = Carbon::parse($validated['start_date'])
-            ->diffInDays(Carbon::parse($validated['end_date']));
+        $pricing = $this->calculateBookingPrice(
+            $flat,
+            $validated['start_date'],
+            $validated['end_date']
+        );
+
+        $nights = $pricing['nights'];
 
         // Check minimum nights
         if ($nights < $flat->min_nights) {
@@ -57,11 +61,12 @@ class BookingController extends Controller
             ]);
         }
 
-        // Calculate price
-        $subtotal = $nights * $flat->price_per_night;
-        $cleaningFee = $flat->cleaning_fee ?? 0;
+        // Calculate total
+        $subtotal = $pricing['subtotal'];
+        $cleaningFee = (float) ($flat->cleaning_fee ?? 0);
         $discount = 0;
-        $total = $subtotal + $cleaningFee - $discount;
+
+        $total = round($subtotal + $cleaningFee - $discount, 2);
 
         // Calculate 30% deposit
         $deposit = round($total * 0.30, 2);
@@ -69,15 +74,24 @@ class BookingController extends Controller
         return response()->json([
             'available' => true,
             'message' => 'Great! This apartment is available for your selected dates.',
+
             'nights' => $nights,
-            'price_per_night' => $flat->price_per_night,
+
+            // Average effective price per night
+            'price_per_night' => $pricing['average_price'],
+            'base_price_per_night' => (float) $flat->price_per_night,
+
             'subtotal' => $subtotal,
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
             'deposit' => $deposit,
+
+            'seasonal_pricing_applied' => $pricing['seasonal_pricing_applied'],
+            'daily_prices' => $pricing['daily_prices'],
         ]);
     }
+
 
     // Create booking
     public function store(Request $request, Flat $flat)
@@ -98,9 +112,14 @@ class BookingController extends Controller
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Calculate number of nights
-        $nights = Carbon::parse($validated['start_date'])
-            ->diffInDays(Carbon::parse($validated['end_date']));
+        // Calculate price using seasonal pricing
+        $pricing = $this->calculateBookingPrice(
+            $flat,
+            $validated['start_date'],
+            $validated['end_date']
+        );
+
+        $nights = $pricing['nights'];
 
         // Check minimum nights
         if ($nights < $flat->min_nights) {
@@ -134,11 +153,12 @@ class BookingController extends Controller
             ]);
         }
 
-        // Calculate booking price
-        $subtotal = $nights * $flat->price_per_night;
-        $cleaningFee = $flat->cleaning_fee ?? 0;
+        // Calculate booking total
+        $subtotal = $pricing['subtotal'];
+        $cleaningFee = (float) ($flat->cleaning_fee ?? 0);
         $discount = 0;
-        $total = $subtotal + $cleaningFee - $discount;
+
+        $total = round($subtotal + $cleaningFee - $discount, 2);
 
         // Calculate 30% deposit
         $deposit = round($total * 0.30, 2);
@@ -147,15 +167,19 @@ class BookingController extends Controller
         Booking::create([
             'flat_id' => $flat->id,
             'user_id' => auth()->id(),
+
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
+
             'guests' => $validated['guests'],
             'nights' => $nights,
+
             'subtotal' => $subtotal,
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
             'deposit' => $deposit,
+
             'message' => $validated['message'] ?? null,
             'status' => 'pending',
         ]);
@@ -164,6 +188,83 @@ class BookingController extends Controller
             ->route('flats.show', $flat)
             ->with('success', 'Your reservation has been submitted successfully!');
     }
+
+
+    // Calculate nightly prices, including seasonal prices
+    private function calculateBookingPrice(
+        Flat $flat,
+        string $startDate,
+        string $endDate
+    ): array {
+
+        $start = Carbon::parse($startDate)->startOfDay();
+        $end = Carbon::parse($endDate)->startOfDay();
+
+        $nights = $start->diffInDays($end);
+
+        // Last night is the day before checkout
+        $lastNight = $end->copy()->subDay();
+
+        // Get seasonal periods affecting this booking
+        $pricePeriods = $flat->pricePeriods()
+            ->whereDate('start_date', '<=', $lastNight->toDateString())
+            ->whereDate('end_date', '>=', $start->toDateString())
+            ->orderBy('start_date')
+            ->get();
+
+        $basePrice = (float) $flat->price_per_night;
+
+        $subtotal = 0;
+        $dailyPrices = [];
+        $seasonalPricingApplied = false;
+
+        // Calculate each night separately
+        for ($i = 0; $i < $nights; $i++) {
+
+            $currentDate = $start->copy()->addDays($i);
+            $date = $currentDate->toDateString();
+
+            // Find seasonal price for this date
+            $pricePeriod = $pricePeriods->first(function ($period) use ($date) {
+
+                $periodStart = Carbon::parse($period->start_date)->toDateString();
+                $periodEnd = Carbon::parse($period->end_date)->toDateString();
+
+                // Seasonal period start and end dates are inclusive
+                return $date >= $periodStart && $date <= $periodEnd;
+            });
+
+            if ($pricePeriod) {
+                $nightPrice = (float) $pricePeriod->price_per_night;
+                $seasonalPricingApplied = true;
+            } else {
+                $nightPrice = $basePrice;
+            }
+
+            $subtotal += $nightPrice;
+
+            $dailyPrices[] = [
+                'date' => $date,
+                'price' => round($nightPrice, 2),
+                'is_seasonal' => $pricePeriod !== null,
+            ];
+        }
+
+        $subtotal = round($subtotal, 2);
+
+        $averagePrice = $nights > 0
+            ? round($subtotal / $nights, 2)
+            : 0;
+
+        return [
+            'nights' => $nights,
+            'subtotal' => $subtotal,
+            'average_price' => $averagePrice,
+            'seasonal_pricing_applied' => $seasonalPricingApplied,
+            'daily_prices' => $dailyPrices,
+        ];
+    }
+
 
     // Owner: Display reservations for their apartments
     public function ownerReservations()
@@ -179,6 +280,7 @@ class BookingController extends Controller
 
         return view('owner.bookings.index', compact('bookings'));
     }
+
 
     // Owner: Update reservation status
     public function updateStatus(Request $request, Booking $booking)

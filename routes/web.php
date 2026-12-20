@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Owner\PaymentController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\BlockedDateController;
+use App\Http\Controllers\Owner\PricePeriodController;
 
 
 // ========================================
@@ -167,6 +168,26 @@ Route::middleware('auth')->group(function () {
     Route::delete('/owner/blocked-dates/{blockedDate}',
     [BlockedDateController::class, 'destroy'])
     ->name('owner.blocked-dates.destroy');
+
+
+
+    // Manage Seasonal Pricing
+
+    Route::get('/owner/apartments/{flat}/pricing',
+    [PricePeriodController::class, 'index'])
+    ->name('owner.apartments.pricing');
+
+    Route::post('/owner/apartments/{flat}/pricing',
+    [PricePeriodController::class, 'store'])
+    ->name('owner.apartments.pricing.store');
+
+    Route::put('/owner/apartments/{flat}/pricing/{pricePeriod}',
+    [PricePeriodController::class, 'update'])
+    ->name('owner.apartments.pricing.update');
+
+    Route::delete('/owner/apartments/{flat}/pricing/{pricePeriod}',
+    [PricePeriodController::class, 'destroy'])
+    ->name('owner.apartments.pricing.destroy');
 
     });
 

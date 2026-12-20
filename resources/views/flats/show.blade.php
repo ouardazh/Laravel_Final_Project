@@ -134,18 +134,23 @@
 
                 <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sticky top-6">
 
+                    <!-- Base Price -->
                     <p class="text-3xl font-bold text-blue-600">
-                        {{ $flat->price_per_night }} MAD
+                        {{ number_format($flat->price_per_night, 2) }} MAD
                     </p>
 
                     <p class="text-gray-500">per night</p>
+
+                    <p class="text-xs text-gray-400 mt-1">
+                        Base price. Seasonal rates may apply depending on your dates.
+                    </p>
 
                     <div class="border-t mt-5 pt-5 space-y-3">
 
                         <div class="flex justify-between">
                             <span class="text-gray-500">Cleaning fee</span>
                             <span class="font-medium">
-                                {{ $flat->cleaning_fee ?? 0 }} MAD
+                                {{ number_format($flat->cleaning_fee ?? 0, 2) }} MAD
                             </span>
                         </div>
 
@@ -174,6 +179,7 @@
                             method="POST"
                             class="mt-6"
                         >
+
                             @csrf
 
                             <div class="space-y-4">
@@ -193,6 +199,10 @@
                                         required
                                         class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
                                     >
+
+                                    @error('start_date')
+                                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <!-- Check-out -->
@@ -210,6 +220,10 @@
                                         required
                                         class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
                                     >
+
+                                    @error('end_date')
+                                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 <!-- Guests -->
@@ -228,9 +242,14 @@
                                         required
                                         class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
                                     >
+
+                                    @error('guests')
+                                        <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                                    @enderror
                                 </div>
 
                                 @auth
+
                                     <div>
                                         <label class="block text-sm font-medium text-gray-700 mb-1">
                                             Message to owner (optional)
@@ -243,7 +262,12 @@
                                             class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
                                             placeholder="Write a message..."
                                         >{{ old('message') }}</textarea>
+
+                                        @error('message')
+                                            <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
+                                        @enderror
                                     </div>
+
                                 @endauth
 
                             </div>
@@ -264,6 +288,11 @@
                                 </div>
 
                                 <div class="flex justify-between">
+                                    <span class="text-gray-500">Average price / night</span>
+                                    <span id="averagePrice" class="font-medium"></span>
+                                </div>
+
+                                <div class="flex justify-between">
                                     <span class="text-gray-500">Accommodation</span>
                                     <span id="subtotal" class="font-medium"></span>
                                 </div>
@@ -273,9 +302,22 @@
                                     <span id="cleaningFee" class="font-medium"></span>
                                 </div>
 
+                                <!-- Seasonal Pricing Notice -->
+                                <div
+                                    id="seasonalPricingNotice"
+                                    class="hidden bg-blue-50 text-blue-700 p-3 rounded-lg text-sm"
+                                >
+                                    Seasonal pricing has been applied to your stay.
+                                </div>
+
                                 <div class="flex justify-between border-t pt-3">
                                     <span class="font-bold text-gray-900">Total</span>
                                     <span id="totalPrice" class="font-bold text-blue-600"></span>
+                                </div>
+
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Deposit (30%)</span>
+                                    <span id="depositPrice" class="font-semibold"></span>
                                 </div>
 
                             </div>
@@ -321,6 +363,7 @@
 
     </section>
 
+    <!-- Availability & Seasonal Pricing -->
     <script>
         document.addEventListener('DOMContentLoaded', function () {
 
@@ -335,6 +378,7 @@
             const result = document.getElementById('availabilityResult');
             const priceSummary = document.getElementById('priceSummary');
             const reserveButton = document.getElementById('reserveButton');
+            const seasonalNotice = document.getElementById('seasonalPricingNotice');
 
             let available = false;
             let checkNumber = 0;
@@ -356,6 +400,8 @@
                 result.className = 'hidden mt-5 p-4 rounded-lg text-sm';
 
                 priceSummary.classList.add('hidden');
+
+                seasonalNotice.classList.add('hidden');
             }
 
             async function checkAvailability() {
@@ -371,6 +417,19 @@
                 if (endDate.value <= startDate.value) {
 
                     result.textContent = 'Check-out must be after check-in.';
+
+                    result.className =
+                        'mt-5 p-4 rounded-lg text-sm bg-red-50 text-red-700';
+
+                    return;
+                }
+
+                if (
+                    Number(guests.value) < 1 ||
+                    Number(guests.value) > Number(guests.max)
+                ) {
+
+                    result.textContent = 'Please select a valid number of guests.';
 
                     result.className =
                         'mt-5 p-4 rounded-lg text-sm bg-red-50 text-red-700';
@@ -420,6 +479,7 @@
                         return;
                     }
 
+                    // Availability confirmed
                     available = true;
 
                     result.textContent = data.message;
@@ -427,8 +487,12 @@
                     result.className =
                         'mt-5 p-4 rounded-lg text-sm bg-green-50 text-green-700';
 
+                    // Price Summary
                     document.getElementById('nightsCount').textContent =
                         data.nights + ' nights';
+
+                    document.getElementById('averagePrice').textContent =
+                        Number(data.price_per_night).toFixed(2) + ' MAD';
 
                     document.getElementById('subtotal').textContent =
                         Number(data.subtotal).toFixed(2) + ' MAD';
@@ -438,6 +502,16 @@
 
                     document.getElementById('totalPrice').textContent =
                         Number(data.total).toFixed(2) + ' MAD';
+
+                    document.getElementById('depositPrice').textContent =
+                        Number(data.deposit).toFixed(2) + ' MAD';
+
+                    // Seasonal Pricing
+                    if (data.seasonal_pricing_applied) {
+                        seasonalNotice.classList.remove('hidden');
+                    } else {
+                        seasonalNotice.classList.add('hidden');
+                    }
 
                     priceSummary.classList.remove('hidden');
 
@@ -461,6 +535,7 @@
                 }
             }
 
+            // Check-in changed
             startDate.addEventListener('change', function () {
 
                 endDate.min = startDate.value
@@ -474,10 +549,13 @@
                 checkAvailability();
             });
 
+            // Check-out changed
             endDate.addEventListener('change', checkAvailability);
 
+            // Guests changed
             guests.addEventListener('change', checkAvailability);
 
+            // Guest must login before reservation
             @guest
 
                 reserveButton.addEventListener('click', function () {
@@ -497,6 +575,7 @@
 
             @else
 
+                // Client submits reservation
                 form.addEventListener('submit', function (event) {
 
                     if (!available) {

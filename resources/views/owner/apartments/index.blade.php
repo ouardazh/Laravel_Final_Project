@@ -150,19 +150,28 @@
 
                                 </div>
 
-                                {{-- Manage Availability, Edit and Delete --}}
+                                {{-- Apartment Actions --}}
                                 <div class="flex flex-wrap gap-3 mt-5">
 
+                                    {{-- Manage Availability --}}
                                     <a href="{{ route('owner.apartments.availability', $apartment) }}"
                                        class="w-full text-center rounded-lg bg-blue-600 text-white px-4 py-2.5 font-semibold hover:bg-blue-700 transition">
                                         Manage Availability
                                     </a>
 
+                                    {{-- Seasonal Pricing --}}
+                                    <a href="{{ route('owner.apartments.pricing', $apartment) }}"
+                                       class="w-full text-center rounded-lg bg-indigo-50 text-indigo-700 px-4 py-2.5 font-semibold hover:bg-indigo-100 transition">
+                                        Seasonal Pricing
+                                    </a>
+
+                                    {{-- Edit --}}
                                     <a href="{{ route('owner.apartments.edit', $apartment) }}"
                                        class="flex-1 text-center rounded-lg bg-blue-50 text-blue-700 px-4 py-2.5 font-semibold hover:bg-blue-100 transition">
                                         Edit
                                     </a>
 
+                                    {{-- Delete --}}
                                     <form action="{{ route('owner.apartments.destroy', $apartment) }}"
                                           method="POST"
                                           class="flex-1"
