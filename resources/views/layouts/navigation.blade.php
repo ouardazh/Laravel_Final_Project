@@ -6,8 +6,7 @@
 
             {{-- Logo --}}
             <div class="flex items-center">
-                <a href="{{ url('/') }}"
-                   class="text-2xl font-bold text-blue-600">
+                <a href="{{ url('/') }}" class="text-2xl font-bold text-blue-600">
                     BackHome.
                 </a>
             </div>
@@ -15,21 +14,37 @@
             {{-- Desktop Navigation --}}
             <div class="hidden sm:flex items-center gap-8">
 
-                <a href="{{ url('/') }}"
-                   class="text-gray-700 hover:text-blue-600">
+                <a href="{{ url('/') }}" class="text-gray-700 hover:text-blue-600">
                     Home
                 </a>
 
-                <a href="{{ url('/flats') }}"
-                   class="text-gray-700 hover:text-blue-600">
+                <a href="{{ route('flats.index') }}" class="text-gray-700 hover:text-blue-600">
                     Explore Flats
                 </a>
 
                 @auth
-                    <a href="{{ route('dashboard') }}"
-                       class="text-gray-700 hover:text-blue-600">
-                        Dashboard
-                    </a>
+
+                    {{-- Owner Navigation --}}
+                    @if(auth()->user()->hasRole('owner'))
+
+                        <a href="{{ route('owner.dashboard') }}"
+                           class="text-gray-700 hover:text-blue-600 font-medium">
+                            Owner Dashboard
+                        </a>
+
+                        <a href="{{ route('owner.bookings.index') }}"
+                           class="text-gray-700 hover:text-blue-600 font-medium">
+                            My Reservations
+                        </a>
+
+                    @else
+
+                        <a href="{{ route('dashboard') }}"
+                           class="text-gray-700 hover:text-blue-600">
+                            Dashboard
+                        </a>
+
+                    @endif
 
                     <a href="{{ route('profile.edit') }}"
                        class="text-gray-700 hover:text-blue-600">
@@ -38,14 +53,14 @@
 
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit"
-                                class="text-red-500 hover:text-red-700">
+                        <button type="submit" class="text-red-500 hover:text-red-700">
                             Logout
                         </button>
                     </form>
+
                 @else
-                    <a href="{{ route('login') }}"
-                       class="text-gray-700 hover:text-blue-600">
+
+                    <a href="{{ route('login') }}" class="text-gray-700 hover:text-blue-600">
                         Login
                     </a>
 
@@ -53,6 +68,7 @@
                        class="bg-blue-600 text-white px-5 py-2 rounded-lg hover:bg-blue-700">
                         Register
                     </a>
+
                 @endauth
 
             </div>
@@ -76,14 +92,31 @@
             Home
         </a>
 
-        <a href="{{ url('/flats') }}" class="block text-gray-700">
+        <a href="{{ route('flats.index') }}" class="block text-gray-700">
             Explore Flats
         </a>
 
         @auth
-            <a href="{{ route('dashboard') }}" class="block text-gray-700">
-                Dashboard
-            </a>
+
+            @if(auth()->user()->hasRole('owner'))
+
+                <a href="{{ route('owner.dashboard') }}"
+                   class="block text-gray-700 font-medium">
+                    Owner Dashboard
+                </a>
+
+                <a href="{{ route('owner.bookings.index') }}"
+                   class="block text-gray-700 font-medium">
+                    My Reservations
+                </a>
+
+            @else
+
+                <a href="{{ route('dashboard') }}" class="block text-gray-700">
+                    Dashboard
+                </a>
+
+            @endif
 
             <a href="{{ route('profile.edit') }}" class="block text-gray-700">
                 Profile
@@ -91,9 +124,13 @@
 
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
-                <button class="text-red-500">Logout</button>
+                <button type="submit" class="text-red-500">
+                    Logout
+                </button>
             </form>
+
         @else
+
             <a href="{{ route('login') }}" class="block text-gray-700">
                 Login
             </a>
@@ -101,6 +138,7 @@
             <a href="{{ route('register') }}" class="block text-blue-600 font-semibold">
                 Register
             </a>
+
         @endauth
 
     </div>

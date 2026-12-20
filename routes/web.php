@@ -9,6 +9,8 @@ use App\Models\Flat;
 use App\Models\Neighborhood;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Owner\PaymentController;
+use App\Http\Controllers\Owner\DashboardController;
 
 
 // ========================================
@@ -123,6 +125,13 @@ Route::middleware('auth')->group(function () {
 
         Route::patch('/owner/bookings/{booking}/status', [BookingController::class, 'updateStatus'])
             ->name('owner.bookings.updateStatus');
+
+
+        Route::post('/owner/bookings/{booking}/payments', [PaymentController::class, 'store'])
+        ->name('owner.bookings.payments.store');
+
+        Route::get('/owner/dashboard', [DashboardController::class, 'index'])
+        ->name('owner.dashboard');
 
     });
 
