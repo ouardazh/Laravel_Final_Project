@@ -85,7 +85,6 @@
                         </div>
 
                     </div>
-
                 </div>
 
                 <!-- Amenities -->
@@ -113,7 +112,6 @@
                         @endforelse
 
                     </div>
-
                 </div>
 
                 <!-- Neighborhood -->
@@ -131,7 +129,7 @@
 
             </div>
 
-            <!-- Price Card -->
+            <!-- Reservation Card -->
             <div>
 
                 <div class="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 sticky top-6">
@@ -140,16 +138,14 @@
                         {{ $flat->price_per_night }} MAD
                     </p>
 
-                    <p class="text-gray-500">
-                        per night
-                    </p>
+                    <p class="text-gray-500">per night</p>
 
                     <div class="border-t mt-5 pt-5 space-y-3">
 
                         <div class="flex justify-between">
                             <span class="text-gray-500">Cleaning fee</span>
                             <span class="font-medium">
-                                {{ $flat->cleaning_fee }} MAD
+                                {{ $flat->cleaning_fee ?? 0 }} MAD
                             </span>
                         </div>
 
@@ -162,103 +158,160 @@
 
                     </div>
 
-                    
-                <form action="{{ route('bookings.store', $flat) }}" method="POST" class="mt-6">
-    @csrf
+                    @if (auth()->check() &&
+                        (!auth()->user()->hasRole('client') || auth()->id() == $flat->user_id))
 
-    <div class="space-y-4">
+                        <div class="mt-6 bg-yellow-50 text-yellow-700 p-4 rounded-lg text-sm">
+                            You cannot reserve this apartment with your current account.
+                        </div>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-                Check-in
-            </label>
+                    @else
 
-            <input
-                type="date"
-                name="start_date"
-                min="{{ now()->toDateString() }}"
-                value="{{ old('start_date') }}"
-                required
-                class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-            >
+                        <!-- Reservation Form -->
+                        <form
+                            id="reservationForm"
+                            action="{{ route('bookings.store', $flat) }}"
+                            method="POST"
+                            class="mt-6"
+                        >
+                            @csrf
 
-            @error('start_date')
-                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+                            <div class="space-y-4">
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-                Check-out
-            </label>
+                                <!-- Check-in -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                        Check-in
+                                    </label>
 
-            <input
-                type="date"
-                name="end_date"
-                min="{{ now()->addDay()->toDateString() }}"
-                value="{{ old('end_date') }}"
-                required
-                class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-            >
+                                    <input
+                                        type="date"
+                                        id="start_date"
+                                        name="start_date"
+                                        min="{{ now()->toDateString() }}"
+                                        value="{{ old('start_date') }}"
+                                        required
+                                        class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                    >
+                                </div>
 
-            @error('end_date')
-                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+                                <!-- Check-out -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                        Check-out
+                                    </label>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-                Guests
-            </label>
+                                    <input
+                                        type="date"
+                                        id="end_date"
+                                        name="end_date"
+                                        min="{{ now()->addDay()->toDateString() }}"
+                                        value="{{ old('end_date') }}"
+                                        required
+                                        class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                    >
+                                </div>
 
-            <input
-                type="number"
-                name="guests"
-                min="1"
-                max="{{ $flat->max_guests }}"
-                value="{{ old('guests', 1) }}"
-                required
-                class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-            >
+                                <!-- Guests -->
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">
+                                        Guests
+                                    </label>
 
-            @error('guests')
-                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+                                    <input
+                                        type="number"
+                                        id="guests"
+                                        name="guests"
+                                        min="1"
+                                        max="{{ $flat->max_guests }}"
+                                        value="{{ old('guests', 1) }}"
+                                        required
+                                        class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                    >
+                                </div>
 
-        <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">
-                Message to owner (optional)
-            </label>
+                                @auth
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                                            Message to owner (optional)
+                                        </label>
 
-            <textarea
-                name="message"
-                rows="3"
-                class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                placeholder="Write a message..."
-            >{{ old('message') }}</textarea>
+                                        <textarea
+                                            id="message"
+                                            name="message"
+                                            rows="3"
+                                            class="w-full border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500"
+                                            placeholder="Write a message..."
+                                        >{{ old('message') }}</textarea>
+                                    </div>
+                                @endauth
 
-            @error('message')
-                <p class="text-red-600 text-sm mt-1">{{ $message }}</p>
-            @enderror
-        </div>
+                            </div>
 
-    </div>
+                            <!-- Availability Result -->
+                            <div
+                                id="availabilityResult"
+                                class="hidden mt-5 p-4 rounded-lg text-sm"
+                                aria-live="polite"
+                            ></div>
 
-    <button
-        type="submit"
-        class="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition"
-    >
-        Request to Book
-    </button>
-</form>
+                            <!-- Price Summary -->
+                            <div id="priceSummary" class="hidden border-t mt-5 pt-5 space-y-3">
 
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Nights</span>
+                                    <span id="nightsCount" class="font-medium"></span>
+                                </div>
 
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Accommodation</span>
+                                    <span id="subtotal" class="font-medium"></span>
+                                </div>
 
+                                <div class="flex justify-between">
+                                    <span class="text-gray-500">Cleaning fee</span>
+                                    <span id="cleaningFee" class="font-medium"></span>
+                                </div>
 
+                                <div class="flex justify-between border-t pt-3">
+                                    <span class="font-bold text-gray-900">Total</span>
+                                    <span id="totalPrice" class="font-bold text-blue-600"></span>
+                                </div>
 
+                            </div>
 
+                            <!-- Reserve Button -->
+                            @guest
 
+                                <button
+                                    type="button"
+                                    id="reserveButton"
+                                    disabled
+                                    class="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg font-semibold opacity-50 cursor-not-allowed"
+                                >
+                                    Reserve
+                                </button>
+
+                            @else
+
+                                <button
+                                    type="submit"
+                                    id="reserveButton"
+                                    disabled
+                                    class="w-full mt-6 bg-blue-600 text-white py-3 rounded-lg font-semibold opacity-50 cursor-not-allowed"
+                                >
+                                    Reserve
+                                </button>
+
+                            @endguest
+
+                            <p class="text-xs text-gray-500 text-center mt-3">
+                                Check availability before making your reservation.
+                            </p>
+
+                        </form>
+
+                    @endif
 
                 </div>
 
@@ -267,5 +320,194 @@
         </div>
 
     </section>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+
+            const form = document.getElementById('reservationForm');
+
+            if (!form) return;
+
+            const startDate = document.getElementById('start_date');
+            const endDate = document.getElementById('end_date');
+            const guests = document.getElementById('guests');
+
+            const result = document.getElementById('availabilityResult');
+            const priceSummary = document.getElementById('priceSummary');
+            const reserveButton = document.getElementById('reserveButton');
+
+            let available = false;
+            let checkNumber = 0;
+
+            const availabilityUrl = @json(route('bookings.availability', $flat));
+            const bookingAuthUrl = @json(route('booking.auth'));
+
+            function resetResult() {
+
+                available = false;
+
+                reserveButton.disabled = true;
+
+                reserveButton.classList.add(
+                    'opacity-50',
+                    'cursor-not-allowed'
+                );
+
+                result.className = 'hidden mt-5 p-4 rounded-lg text-sm';
+
+                priceSummary.classList.add('hidden');
+            }
+
+            async function checkAvailability() {
+
+                const currentCheck = ++checkNumber;
+
+                resetResult();
+
+                if (!startDate.value || !endDate.value || !guests.value) {
+                    return;
+                }
+
+                if (endDate.value <= startDate.value) {
+
+                    result.textContent = 'Check-out must be after check-in.';
+
+                    result.className =
+                        'mt-5 p-4 rounded-lg text-sm bg-red-50 text-red-700';
+
+                    return;
+                }
+
+                result.textContent = 'Checking availability...';
+
+                result.className =
+                    'mt-5 p-4 rounded-lg text-sm bg-blue-50 text-blue-700';
+
+                try {
+
+                    const params = new URLSearchParams({
+                        start_date: startDate.value,
+                        end_date: endDate.value,
+                        guests: guests.value
+                    });
+
+                    const response = await fetch(
+                        availabilityUrl + '?' + params.toString(),
+                        {
+                            headers: {
+                                'Accept': 'application/json'
+                            }
+                        }
+                    );
+
+                    const data = await response.json();
+
+                    if (currentCheck !== checkNumber) return;
+
+                    if (!response.ok) {
+                        throw new Error(
+                            data.message || 'Please check your selected dates and guests.'
+                        );
+                    }
+
+                    if (!data.available) {
+
+                        result.textContent = data.message;
+
+                        result.className =
+                            'mt-5 p-4 rounded-lg text-sm bg-red-50 text-red-700';
+
+                        return;
+                    }
+
+                    available = true;
+
+                    result.textContent = data.message;
+
+                    result.className =
+                        'mt-5 p-4 rounded-lg text-sm bg-green-50 text-green-700';
+
+                    document.getElementById('nightsCount').textContent =
+                        data.nights + ' nights';
+
+                    document.getElementById('subtotal').textContent =
+                        Number(data.subtotal).toFixed(2) + ' MAD';
+
+                    document.getElementById('cleaningFee').textContent =
+                        Number(data.cleaning_fee).toFixed(2) + ' MAD';
+
+                    document.getElementById('totalPrice').textContent =
+                        Number(data.total).toFixed(2) + ' MAD';
+
+                    priceSummary.classList.remove('hidden');
+
+                    reserveButton.disabled = false;
+
+                    reserveButton.classList.remove(
+                        'opacity-50',
+                        'cursor-not-allowed'
+                    );
+
+                } catch (error) {
+
+                    if (currentCheck !== checkNumber) return;
+
+                    result.textContent =
+                        error.message || 'Unable to check availability.';
+
+                    result.className =
+                        'mt-5 p-4 rounded-lg text-sm bg-red-50 text-red-700';
+
+                }
+            }
+
+            startDate.addEventListener('change', function () {
+
+                endDate.min = startDate.value
+                    ? startDate.value
+                    : '{{ now()->addDay()->toDateString() }}';
+
+                if (endDate.value && endDate.value <= startDate.value) {
+                    endDate.value = '';
+                }
+
+                checkAvailability();
+            });
+
+            endDate.addEventListener('change', checkAvailability);
+
+            guests.addEventListener('change', checkAvailability);
+
+            @guest
+
+                reserveButton.addEventListener('click', function () {
+
+                    if (!available) return;
+
+                    const params = new URLSearchParams({
+                        start_date: startDate.value,
+                        end_date: endDate.value,
+                        guests: guests.value
+                    });
+
+                    window.location.href =
+                        bookingAuthUrl + '?' + params.toString();
+
+                });
+
+            @else
+
+                form.addEventListener('submit', function (event) {
+
+                    if (!available) {
+                        event.preventDefault();
+                    }
+
+                });
+
+            @endguest
+
+        });
+    </script>
 
 </x-app-layout>

@@ -41,6 +41,8 @@ class RegisteredUserController extends Controller
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
+        // Automatically assign the client role
+        $user->assignRole('client');
 
         event(new Registered($user));
 
