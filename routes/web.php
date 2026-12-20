@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\ApartmentController;
 use App\Models\Flat;
 use App\Models\Neighborhood;
 use App\Http\Controllers\FlatController;
+use App\Http\Controllers\BookingController;
 
 Route::get('/', function () {
     $apartments = Flat::with(['neighborhood', 'photos'])
@@ -23,6 +24,16 @@ Route::get('/', function () {
 });
 
 Route::get('/flats', [FlatController::class, 'index'])->name('flats.index');
+Route::get('/flats/{flat}', [FlatController::class, 'show'])
+    ->name('flats.show');
+Route::post('/flats/{flat}/book', [BookingController::class, 'store'])
+    ->name('bookings.store');
+
+
+    
+
+
+    
 
 Route::get('/dashboard', function () {
     return view('dashboard');
