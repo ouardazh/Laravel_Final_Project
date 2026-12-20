@@ -63,6 +63,9 @@ class BookingController extends Controller
         $discount = 0;
         $total = $subtotal + $cleaningFee - $discount;
 
+        // Calculate 30% deposit
+        $deposit = round($total * 0.30, 2);
+
         return response()->json([
             'available' => true,
             'message' => 'Great! This apartment is available for your selected dates.',
@@ -72,9 +75,9 @@ class BookingController extends Controller
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
+            'deposit' => $deposit,
         ]);
     }
-
 
     // Create booking
     public function store(Request $request, Flat $flat)
@@ -137,6 +140,9 @@ class BookingController extends Controller
         $discount = 0;
         $total = $subtotal + $cleaningFee - $discount;
 
+        // Calculate 30% deposit
+        $deposit = round($total * 0.30, 2);
+
         // Create booking
         Booking::create([
             'flat_id' => $flat->id,
@@ -149,7 +155,7 @@ class BookingController extends Controller
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
-            'deposit' => 0,
+            'deposit' => $deposit,
             'message' => $validated['message'] ?? null,
             'status' => 'pending',
         ]);
@@ -157,5 +163,58 @@ class BookingController extends Controller
         return redirect()
             ->route('flats.show', $flat)
             ->with('success', 'Your reservation has been submitted successfully!');
+    }
+
+    // Owner: Display reservations for their apartments
+    public function ownerReservations()
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+
+        $bookings = Booking::with(['user', 'flat', 'payments'])
+            ->whereHas('flat', function ($query) {
+                $query->where('user_id', auth()->id());
+            })
+            ->latest()
+            ->get();
+
+        return view('owner.bookings.index', compact('bookings'));
+    }
+
+    // Owner: Update reservation status
+    public function updateStatus(Request $request, Booking $booking)
+    {
+        abort_unless(auth()->user()->hasRole('owner'), 403);
+
+        // Make sure this booking belongs to the owner's apartment
+        abort_unless($booking->flat->user_id == auth()->id(), 403);
+
+        $validated = $request->validate([
+            'status' => ['required', 'in:confirmed,rejected'],
+        ]);
+
+        // Check availability again before confirming
+        if ($validated['status'] === 'confirmed') {
+
+            $hasConflict = Booking::where('flat_id', $booking->flat_id)
+                ->where('id', '!=', $booking->id)
+                ->whereIn('status', ['pending', 'confirmed'])
+                ->where('start_date', '<', $booking->end_date)
+                ->where('end_date', '>', $booking->start_date)
+                ->exists();
+
+            if ($hasConflict) {
+                return back()->withErrors([
+                    'status' => 'Another reservation conflicts with these dates.',
+                ]);
+            }
+        }
+
+        $booking->update([
+            'status' => $validated['status'],
+        ]);
+
+        return redirect()
+            ->route('owner.bookings.index')
+            ->with('success', 'Reservation status updated successfully!');
     }
 }
