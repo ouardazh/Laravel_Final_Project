@@ -24,12 +24,16 @@
 
                 @auth
 
-                    {{-- Owner Navigation --}}
                     @if(auth()->user()->hasRole('owner'))
 
                         <a href="{{ route('owner.dashboard') }}"
                            class="text-gray-700 hover:text-blue-600 font-medium">
                             Owner Dashboard
+                        </a>
+
+                        <a href="{{ route('owner.apartments.index') }}"
+                           class="text-gray-700 hover:text-blue-600 font-medium">
+                            My Apartments
                         </a>
 
                         <a href="{{ route('owner.bookings.index') }}"
@@ -103,6 +107,11 @@
                 <a href="{{ route('owner.dashboard') }}"
                    class="block text-gray-700 font-medium">
                     Owner Dashboard
+                </a>
+
+                <a href="{{ route('owner.apartments.index') }}"
+                   class="block text-gray-700 font-medium">
+                    My Apartments
                 </a>
 
                 <a href="{{ route('owner.bookings.index') }}"

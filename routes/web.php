@@ -11,6 +11,7 @@ use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Owner\PaymentController;
 use App\Http\Controllers\Owner\DashboardController;
+use App\Http\Controllers\Owner\BlockedDateController;
 
 
 // ========================================
@@ -111,12 +112,31 @@ Route::middleware('auth')->group(function () {
         // Owner Apartments
         Route::get('/owner/neighborhoods', [ApartmentController::class, 'neighborhoods']);
 
-        Route::post('/owner/apartments', [ApartmentController::class, 'store']);
+        Route::get('/owner/apartments', [ApartmentController::class, 'index'])
+        ->name('owner.apartments.index');
+
+        Route::post('/owner/apartments', [ApartmentController::class, 'store'])
+        ->name('owner.apartments.store');
 
         // Create Apartment
         Route::get('/owner/apartments/create', function () {
-            return view('owner');
+        $neighborhoods = Neighborhood::orderBy('name')->get();
+        return view('owner.apartments.create', compact('neighborhoods'));
         })->name('owner.apartments.create');
+
+
+
+        // Edit Apartment
+       Route::get('/owner/apartments/{flat}/edit', [ApartmentController::class, 'edit'])
+      ->name('owner.apartments.edit');
+
+       // Update Apartment
+      Route::put('/owner/apartments/{flat}', [ApartmentController::class, 'update'])
+      ->name('owner.apartments.update');
+
+       // Delete Apartment
+       Route::delete('/owner/apartments/{flat}', [ApartmentController::class, 'destroy'])
+      ->name('owner.apartments.destroy');
 
 
         // Owner Reservations
@@ -132,6 +152,21 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/owner/dashboard', [DashboardController::class, 'index'])
         ->name('owner.dashboard');
+
+
+
+        // Manage Apartment Availability
+    Route::get('/owner/apartments/{flat}/availability',
+    [BlockedDateController::class, 'index'])
+    ->name('owner.apartments.availability');
+
+     Route::post('/owner/apartments/{flat}/blocked-dates',
+    [BlockedDateController::class, 'store'])
+    ->name('owner.apartments.blocked-dates.store');
+
+    Route::delete('/owner/blocked-dates/{blockedDate}',
+    [BlockedDateController::class, 'destroy'])
+    ->name('owner.blocked-dates.destroy');
 
     });
 
