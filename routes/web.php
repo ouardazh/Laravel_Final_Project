@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\Admin\NeighborhoodController;
 use App\Http\Controllers\Admin\AmenityController;
+use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
@@ -268,6 +269,11 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::delete('/amenities/{amenity}', [AmenityController::class, 'destroy'])
             ->name('amenities.destroy');
+
+
+
+        Route::get('/bookings', [AdminBookingController::class, 'index'])
+            ->name('bookings.index');
 
     });
 

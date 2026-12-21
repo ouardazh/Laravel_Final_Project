@@ -78,6 +78,11 @@
                             Manage Amenities
                         </a>
 
+                        <a href="{{ route('admin.bookings.index') }}"
+                           class="font-medium {{ request()->routeIs('admin.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                            Manage Bookings
+                        </a>
+
                     @endif
 
                     {{-- Profile --}}
@@ -162,7 +167,8 @@
             {{-- CLIENT MOBILE LINKS --}}
             @elseif(auth()->user()->hasRole('client'))
 
-                <a href="{{ route('dashboard') }}" class="block text-gray-700 hover:text-blue-600">
+                <a href="{{ route('dashboard') }}"
+                   class="block text-gray-700 hover:text-blue-600">
                     Dashboard
                 </a>
 
@@ -192,6 +198,11 @@
                 <a href="{{ route('admin.amenities.index') }}"
                    class="block font-semibold {{ request()->routeIs('admin.amenities.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     Manage Amenities
+                </a>
+
+                <a href="{{ route('admin.bookings.index') }}"
+                   class="block font-semibold {{ request()->routeIs('admin.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                    Manage Bookings
                 </a>
 
             @endif
