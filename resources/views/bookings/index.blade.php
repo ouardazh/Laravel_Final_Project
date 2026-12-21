@@ -75,10 +75,10 @@
                                 <span class="inline-flex h-fit px-3 py-1 rounded-full text-sm font-semibold
                                     @if($bookingStatus === 'completed') bg-green-100 text-green-700
                                     @elseif($bookingStatus === 'confirmed') bg-blue-100 text-blue-700
-                                    @elseif(in_array($bookingStatus, ['cancelled', 'refused', 'rejected'])) bg-red-100 text-red-700
+                                    @elseif(in_array($bookingStatus, ['cancelled', 'refused'])) bg-red-100 text-red-700
                                     @else bg-yellow-100 text-yellow-700
                                     @endif">
-                                    {{ ucfirst($bookingStatus === 'rejected' ? 'refused' : $bookingStatus) }}
+                                    {{ ucfirst($bookingStatus) }}
                                 </span>
 
                             </div>

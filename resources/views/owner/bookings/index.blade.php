@@ -55,9 +55,9 @@
                 </div>
 
                 <div class="bg-white p-6 rounded-2xl shadow-sm border">
-                    <p class="text-gray-500 text-sm">Rejected</p>
+                    <p class="text-gray-500 text-sm">Refused</p>
                     <h2 class="text-3xl font-bold text-red-600 mt-2">
-                        {{ $bookings->where('status', 'rejected')->count() }}
+                        {{ $bookings->where('status', 'refused')->count() }}
                     </h2>
                 </div>
 
@@ -97,15 +97,15 @@
                             <div class="flex-1">
 
                                 <h3 class="text-lg font-semibold text-gray-900">
-                                    {{ $booking->flat->title }}
+                                    {{ $booking->flat->title ?? 'Apartment unavailable' }}
                                 </h3>
 
                                 <p class="text-sm text-gray-500 mt-1">
-                                    Client: {{ $booking->user->name }}
+                                    Client: {{ $booking->user->name ?? 'Unknown client' }}
                                 </p>
 
                                 <p class="text-sm text-gray-500">
-                                    {{ $booking->user->email }}
+                                    {{ $booking->user->email ?? '' }}
                                 </p>
 
                                 <div class="flex flex-wrap gap-4 mt-4 text-sm text-gray-600">
@@ -144,7 +144,7 @@
                                 <span class="inline-block mt-2 px-3 py-1 rounded-full text-xs font-semibold
                                     {{ $booking->status === 'pending' ? 'bg-yellow-100 text-yellow-700' : '' }}
                                     {{ $booking->status === 'confirmed' ? 'bg-green-100 text-green-700' : '' }}
-                                    {{ $booking->status === 'rejected' ? 'bg-red-100 text-red-700' : '' }}
+                                    {{ $booking->status === 'refused' ? 'bg-red-100 text-red-700' : '' }}
                                     {{ $booking->status === 'cancelled' ? 'bg-gray-100 text-gray-700' : '' }}
                                     {{ $booking->status === 'completed' ? 'bg-blue-100 text-blue-700' : '' }}">
                                     {{ ucfirst($booking->status) }}
@@ -154,10 +154,12 @@
                                 @if($booking->status === 'pending')
                                     <div class="flex gap-2 mt-4">
 
+                                        {{-- Accept --}}
                                         <form action="{{ route('owner.bookings.updateStatus', $booking) }}"
                                               method="POST">
                                             @csrf
                                             @method('PATCH')
+
                                             <input type="hidden" name="status" value="confirmed">
 
                                             <button type="submit"
@@ -166,16 +168,18 @@
                                             </button>
                                         </form>
 
+                                        {{-- Refuse --}}
                                         <form action="{{ route('owner.bookings.updateStatus', $booking) }}"
-                                              method="POST">
+                                              method="POST"
+                                              onsubmit="return confirm('Are you sure you want to refuse this reservation?')">
                                             @csrf
                                             @method('PATCH')
-                                            <input type="hidden" name="status" value="rejected">
+
+                                            <input type="hidden" name="status" value="refused">
 
                                             <button type="submit"
-                                                    onclick="return confirm('Are you sure you want to reject this reservation?')"
                                                     class="px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
-                                                Reject
+                                                Refuse
                                             </button>
                                         </form>
 

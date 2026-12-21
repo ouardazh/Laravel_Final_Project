@@ -5,11 +5,15 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Api\ApartmentController;
 use App\Http\Controllers\FlatController;
 use App\Http\Controllers\BookingController;
+
 use App\Http\Controllers\Owner\PaymentController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\BlockedDateController;
 use App\Http\Controllers\Owner\PricePeriodController;
 use App\Http\Controllers\Owner\ReviewController;
+
+use App\Http\Controllers\Client\DashboardController as ClientDashboardController;
+
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\Admin\NeighborhoodController;
@@ -76,7 +80,7 @@ Route::get('/booking-auth', function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Dashboard
+    // Default Dashboard (existing)
     Route::get('/dashboard', function () {
         $bookings = Booking::with([
             'flat.neighborhood',
@@ -112,6 +116,11 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:client')->group(function () {
 
+        // Client Dashboard
+        Route::get('/client/dashboard', [ClientDashboardController::class, 'index'])
+            ->name('client.dashboard');
+
+        // Client Bookings
         Route::get('/my-bookings', [BookingController::class, 'myBookings'])
             ->name('client.bookings.index');
 
@@ -141,6 +150,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('/owner/apartments/create', function () {
             $neighborhoods = Neighborhood::orderBy('name')->get();
+
             return view('owner.apartments.create', compact('neighborhoods'));
         })->name('owner.apartments.create');
 
@@ -216,6 +226,7 @@ Route::middleware(['auth', 'role:admin'])
     ->name('admin.')
     ->group(function () {
 
+        // Admin Dashboard
         Route::get('/dashboard', [AdminDashboardController::class, 'index'])
             ->name('dashboard');
 

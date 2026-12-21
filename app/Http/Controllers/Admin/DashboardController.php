@@ -26,10 +26,9 @@ class DashboardController extends Controller
         $pendingBookings = Booking::where('status', 'pending')->count();
         $confirmedBookings = Booking::where('status', 'confirmed')->count();
         $completedBookings = Booking::where('status', 'completed')->count();
-        $rejectedBookings = Booking::where('status', 'rejected')->count();
+        $refusedBookings = Booking::where('status', 'refused')->count();
 
-        // Confirmed Booking Value
-        // Completed bookings were previously confirmed too.
+        // Confirmed and completed booking value
         $totalBookingValue = Booking::whereIn('status', [
             'confirmed',
             'completed',
@@ -39,7 +38,7 @@ class DashboardController extends Controller
         $commissionRate = 0.08;
         $totalCommission = $totalBookingValue * $commissionRate;
 
-        // Payments
+        // Total payments recorded
         $totalPaymentsReceived = Payment::sum('amount');
 
         return view('admin.dashboard', compact(
@@ -52,7 +51,7 @@ class DashboardController extends Controller
             'pendingBookings',
             'confirmedBookings',
             'completedBookings',
-            'rejectedBookings',
+            'refusedBookings',
             'totalBookingValue',
             'totalCommission',
             'commissionRate',

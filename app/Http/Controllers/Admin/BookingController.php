@@ -15,7 +15,7 @@ class BookingController extends Controller
             'pending',
             'confirmed',
             'completed',
-            'rejected',
+            'refused',
         ];
 
         $status = $request->query('status');
@@ -59,7 +59,7 @@ class BookingController extends Controller
 
         $completedBookings = Booking::where('status', 'completed')->count();
 
-        $rejectedBookings = Booking::where('status', 'rejected')->count();
+        $refusedBookings = Booking::where('status', 'refused')->count();
 
         $eligibleBookingValue = Booking::whereIn('status', [
             'confirmed',
@@ -81,7 +81,7 @@ class BookingController extends Controller
             'pendingBookings',
             'confirmedBookings',
             'completedBookings',
-            'rejectedBookings',
+            'refusedBookings',
             'eligibleBookingValue',
             'commissionRate',
             'totalCommission',
