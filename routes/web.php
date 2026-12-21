@@ -5,14 +5,17 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Api\ApartmentController;
 use App\Http\Controllers\FlatController;
 use App\Http\Controllers\BookingController;
-use App\Models\Flat;
-use App\Models\Neighborhood;
-use App\Models\Booking;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Owner\PaymentController;
 use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\BlockedDateController;
 use App\Http\Controllers\Owner\PricePeriodController;
+use App\Http\Controllers\Owner\ReviewController;
+
+use App\Models\Flat;
+use App\Models\Neighborhood;
+use App\Models\Booking;
+
+use Illuminate\Support\Facades\Route;
 
 
 // ========================================
@@ -105,6 +108,23 @@ Route::middleware('auth')->group(function () {
 
 
     // ========================================
+    // Client Routes
+    // ========================================
+
+    Route::middleware('role:client')->group(function () {
+
+        // Client My Bookings
+        Route::get('/my-bookings', [BookingController::class, 'myBookings'])
+            ->name('client.bookings.index');
+
+        // Client Submit Review
+        Route::post('/my-bookings/{booking}/reviews', [BookingController::class, 'storeReview'])
+            ->name('client.bookings.reviews.store');
+
+    });
+
+
+    // ========================================
     // Owner Routes
     // ========================================
 
@@ -114,30 +134,29 @@ Route::middleware('auth')->group(function () {
         Route::get('/owner/neighborhoods', [ApartmentController::class, 'neighborhoods']);
 
         Route::get('/owner/apartments', [ApartmentController::class, 'index'])
-        ->name('owner.apartments.index');
+            ->name('owner.apartments.index');
 
         Route::post('/owner/apartments', [ApartmentController::class, 'store'])
-        ->name('owner.apartments.store');
+            ->name('owner.apartments.store');
 
         // Create Apartment
         Route::get('/owner/apartments/create', function () {
-        $neighborhoods = Neighborhood::orderBy('name')->get();
-        return view('owner.apartments.create', compact('neighborhoods'));
+            $neighborhoods = Neighborhood::orderBy('name')->get();
+            return view('owner.apartments.create', compact('neighborhoods'));
         })->name('owner.apartments.create');
 
 
-
         // Edit Apartment
-       Route::get('/owner/apartments/{flat}/edit', [ApartmentController::class, 'edit'])
-      ->name('owner.apartments.edit');
+        Route::get('/owner/apartments/{flat}/edit', [ApartmentController::class, 'edit'])
+            ->name('owner.apartments.edit');
 
-       // Update Apartment
-      Route::put('/owner/apartments/{flat}', [ApartmentController::class, 'update'])
-      ->name('owner.apartments.update');
+        // Update Apartment
+        Route::put('/owner/apartments/{flat}', [ApartmentController::class, 'update'])
+            ->name('owner.apartments.update');
 
-       // Delete Apartment
-       Route::delete('/owner/apartments/{flat}', [ApartmentController::class, 'destroy'])
-      ->name('owner.apartments.destroy');
+        // Delete Apartment
+        Route::delete('/owner/apartments/{flat}', [ApartmentController::class, 'destroy'])
+            ->name('owner.apartments.destroy');
 
 
         // Owner Reservations
@@ -147,47 +166,46 @@ Route::middleware('auth')->group(function () {
         Route::patch('/owner/bookings/{booking}/status', [BookingController::class, 'updateStatus'])
             ->name('owner.bookings.updateStatus');
 
-
+        // Owner Payments
         Route::post('/owner/bookings/{booking}/payments', [PaymentController::class, 'store'])
-        ->name('owner.bookings.payments.store');
+            ->name('owner.bookings.payments.store');
 
+        // Owner Dashboard
         Route::get('/owner/dashboard', [DashboardController::class, 'index'])
-        ->name('owner.dashboard');
-
+            ->name('owner.dashboard');
 
 
         // Manage Apartment Availability
-    Route::get('/owner/apartments/{flat}/availability',
-    [BlockedDateController::class, 'index'])
-    ->name('owner.apartments.availability');
+        Route::get('/owner/apartments/{flat}/availability', [BlockedDateController::class, 'index'])
+            ->name('owner.apartments.availability');
 
-     Route::post('/owner/apartments/{flat}/blocked-dates',
-    [BlockedDateController::class, 'store'])
-    ->name('owner.apartments.blocked-dates.store');
+        Route::post('/owner/apartments/{flat}/blocked-dates', [BlockedDateController::class, 'store'])
+            ->name('owner.apartments.blocked-dates.store');
 
-    Route::delete('/owner/blocked-dates/{blockedDate}',
-    [BlockedDateController::class, 'destroy'])
-    ->name('owner.blocked-dates.destroy');
+        Route::delete('/owner/blocked-dates/{blockedDate}', [BlockedDateController::class, 'destroy'])
+            ->name('owner.blocked-dates.destroy');
 
 
+        // Manage Seasonal Pricing
+        Route::get('/owner/apartments/{flat}/pricing', [PricePeriodController::class, 'index'])
+            ->name('owner.apartments.pricing');
 
-    // Manage Seasonal Pricing
+        Route::post('/owner/apartments/{flat}/pricing', [PricePeriodController::class, 'store'])
+            ->name('owner.apartments.pricing.store');
 
-    Route::get('/owner/apartments/{flat}/pricing',
-    [PricePeriodController::class, 'index'])
-    ->name('owner.apartments.pricing');
+        Route::put('/owner/apartments/{flat}/pricing/{pricePeriod}', [PricePeriodController::class, 'update'])
+            ->name('owner.apartments.pricing.update');
 
-    Route::post('/owner/apartments/{flat}/pricing',
-    [PricePeriodController::class, 'store'])
-    ->name('owner.apartments.pricing.store');
+        Route::delete('/owner/apartments/{flat}/pricing/{pricePeriod}', [PricePeriodController::class, 'destroy'])
+            ->name('owner.apartments.pricing.destroy');
 
-    Route::put('/owner/apartments/{flat}/pricing/{pricePeriod}',
-    [PricePeriodController::class, 'update'])
-    ->name('owner.apartments.pricing.update');
 
-    Route::delete('/owner/apartments/{flat}/pricing/{pricePeriod}',
-    [PricePeriodController::class, 'destroy'])
-    ->name('owner.apartments.pricing.destroy');
+        // Owner Reviews
+        Route::get('/owner/reviews', [ReviewController::class, 'index'])
+            ->name('owner.reviews.index');
+
+        Route::put('/owner/reviews/{review}/reply', [ReviewController::class, 'reply'])
+            ->name('owner.reviews.reply');
 
     });
 

@@ -15,10 +15,19 @@
                     </p>
                 </div>
 
-                <a href="{{ route('owner.bookings.index') }}"
-                   class="mt-4 sm:mt-0 inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-white font-semibold hover:bg-blue-700 transition">
-                    My Reservations
-                </a>
+                <div class="flex flex-col sm:flex-row gap-3 mt-4 sm:mt-0">
+
+                    <a href="{{ route('owner.bookings.index') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-blue-600 px-5 py-3 text-white font-semibold hover:bg-blue-700 transition">
+                        My Reservations
+                    </a>
+
+                    <a href="{{ route('owner.reviews.index') }}"
+                       class="inline-flex items-center justify-center rounded-xl bg-white border border-blue-200 px-5 py-3 text-blue-700 font-semibold hover:bg-blue-50 transition">
+                        Guest Reviews
+                    </a>
+
+                </div>
             </div>
 
             <!-- Statistics -->

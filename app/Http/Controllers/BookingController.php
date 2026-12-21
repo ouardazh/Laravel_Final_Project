@@ -4,12 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\Booking;
 use App\Models\Flat;
+use App\Models\Review;
 use Illuminate\Http\Request;
 use Carbon\Carbon;
 
 class BookingController extends Controller
 {
-    // Check apartment availability before reservation
+    // ========================================
+    // Check Apartment Availability
+    // ========================================
+
     public function checkAvailability(Request $request, Flat $flat)
     {
         $validated = $request->validate([
@@ -26,7 +30,6 @@ class BookingController extends Controller
 
         $nights = $pricing['nights'];
 
-        // Check minimum nights
         if ($nights < $flat->min_nights) {
             return response()->json([
                 'available' => false,
@@ -61,50 +64,44 @@ class BookingController extends Controller
             ]);
         }
 
-        // Calculate total
         $subtotal = $pricing['subtotal'];
         $cleaningFee = (float) ($flat->cleaning_fee ?? 0);
         $discount = 0;
 
         $total = round($subtotal + $cleaningFee - $discount, 2);
-
-        // Calculate 30% deposit
         $deposit = round($total * 0.30, 2);
 
         return response()->json([
             'available' => true,
             'message' => 'Great! This apartment is available for your selected dates.',
-
             'nights' => $nights,
-
-            // Average effective price per night
             'price_per_night' => $pricing['average_price'],
             'base_price_per_night' => (float) $flat->price_per_night,
-
             'subtotal' => $subtotal,
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
             'deposit' => $deposit,
-
             'seasonal_pricing_applied' => $pricing['seasonal_pricing_applied'],
             'daily_prices' => $pricing['daily_prices'],
         ]);
     }
 
 
-    // Create booking
+    // ========================================
+    // Create Booking
+    // ========================================
+
     public function store(Request $request, Flat $flat)
     {
-        // Only clients can book apartments
         if (
+            !auth()->check() ||
             !auth()->user()->hasRole('client') ||
-            auth()->id() == $flat->user_id
+            (int) auth()->id() === (int) $flat->user_id
         ) {
             abort(403, 'Only clients can reserve apartments.');
         }
 
-        // Validate booking information
         $validated = $request->validate([
             'start_date' => ['required', 'date', 'after_or_equal:today'],
             'end_date' => ['required', 'date', 'after:start_date'],
@@ -112,7 +109,6 @@ class BookingController extends Controller
             'message' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        // Calculate price using seasonal pricing
         $pricing = $this->calculateBookingPrice(
             $flat,
             $validated['start_date'],
@@ -121,7 +117,6 @@ class BookingController extends Controller
 
         $nights = $pricing['nights'];
 
-        // Check minimum nights
         if ($nights < $flat->min_nights) {
             return back()->withInput()->withErrors([
                 'end_date' => "Minimum stay is {$flat->min_nights} nights."
@@ -153,33 +148,25 @@ class BookingController extends Controller
             ]);
         }
 
-        // Calculate booking total
         $subtotal = $pricing['subtotal'];
         $cleaningFee = (float) ($flat->cleaning_fee ?? 0);
         $discount = 0;
 
         $total = round($subtotal + $cleaningFee - $discount, 2);
-
-        // Calculate 30% deposit
         $deposit = round($total * 0.30, 2);
 
-        // Create booking
         Booking::create([
             'flat_id' => $flat->id,
             'user_id' => auth()->id(),
-
             'start_date' => $validated['start_date'],
             'end_date' => $validated['end_date'],
-
             'guests' => $validated['guests'],
             'nights' => $nights,
-
             'subtotal' => $subtotal,
             'cleaning_fee' => $cleaningFee,
             'discount' => $discount,
             'total' => $total,
             'deposit' => $deposit,
-
             'message' => $validated['message'] ?? null,
             'status' => 'pending',
         ]);
@@ -190,7 +177,79 @@ class BookingController extends Controller
     }
 
 
-    // Calculate nightly prices, including seasonal prices
+    // ========================================
+    // Client: My Bookings
+    // ========================================
+
+    public function myBookings()
+    {
+        abort_unless(auth()->user()->hasRole('client'), 403);
+
+        $bookings = Booking::with([
+            'flat.neighborhood',
+            'flat.photos',
+            'payments',
+            'review',
+        ])
+            ->where('user_id', auth()->id())
+            ->latest()
+            ->get();
+
+        return view('bookings.index', compact('bookings'));
+    }
+
+
+    // ========================================
+    // Client: Submit Review
+    // ========================================
+
+    public function storeReview(Request $request, Booking $booking)
+    {
+        abort_unless(auth()->user()->hasRole('client'), 403);
+
+        // Make sure this booking belongs to the logged-in client
+        abort_unless(
+            (int) $booking->user_id === (int) auth()->id(),
+            403
+        );
+
+        // Only completed bookings can be reviewed
+        if ($booking->status !== 'completed') {
+            return back()->withErrors([
+                'review' => 'You can only review completed reservations.',
+            ]);
+        }
+
+        // Prevent duplicate reviews
+        if ($booking->review()->exists()) {
+            return back()->withErrors([
+                'review' => 'You have already reviewed this reservation.',
+            ]);
+        }
+
+        $validated = $request->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['required', 'string', 'min:5', 'max:1000'],
+        ]);
+
+        Review::create([
+            'booking_id' => $booking->id,
+            'user_id' => auth()->id(),
+            'rating' => $validated['rating'],
+            'comment' => $validated['comment'],
+        ]);
+
+        return redirect()
+            ->route('client.bookings.index')
+            ->with('success', 'Your review has been submitted successfully!');
+    }
+
+
+    // ========================================
+    // Calculate Booking Price
+    // Including Seasonal Pricing
+    // ========================================
+
     private function calculateBookingPrice(
         Flat $flat,
         string $startDate,
@@ -201,11 +260,8 @@ class BookingController extends Controller
         $end = Carbon::parse($endDate)->startOfDay();
 
         $nights = $start->diffInDays($end);
-
-        // Last night is the day before checkout
         $lastNight = $end->copy()->subDay();
 
-        // Get seasonal periods affecting this booking
         $pricePeriods = $flat->pricePeriods()
             ->whereDate('start_date', '<=', $lastNight->toDateString())
             ->whereDate('end_date', '>=', $start->toDateString())
@@ -218,19 +274,16 @@ class BookingController extends Controller
         $dailyPrices = [];
         $seasonalPricingApplied = false;
 
-        // Calculate each night separately
         for ($i = 0; $i < $nights; $i++) {
 
             $currentDate = $start->copy()->addDays($i);
             $date = $currentDate->toDateString();
 
-            // Find seasonal price for this date
             $pricePeriod = $pricePeriods->first(function ($period) use ($date) {
 
                 $periodStart = Carbon::parse($period->start_date)->toDateString();
                 $periodEnd = Carbon::parse($period->end_date)->toDateString();
 
-                // Seasonal period start and end dates are inclusive
                 return $date >= $periodStart && $date <= $periodEnd;
             });
 
@@ -266,12 +319,19 @@ class BookingController extends Controller
     }
 
 
-    // Owner: Display reservations for their apartments
+    // ========================================
+    // Owner: Reservations
+    // ========================================
+
     public function ownerReservations()
     {
         abort_unless(auth()->user()->hasRole('owner'), 403);
 
-        $bookings = Booking::with(['user', 'flat', 'payments'])
+        $bookings = Booking::with([
+            'user',
+            'flat',
+            'payments'
+        ])
             ->whereHas('flat', function ($query) {
                 $query->where('user_id', auth()->id());
             })
@@ -282,19 +342,23 @@ class BookingController extends Controller
     }
 
 
-    // Owner: Update reservation status
+    // ========================================
+    // Owner: Update Reservation Status
+    // ========================================
+
     public function updateStatus(Request $request, Booking $booking)
     {
         abort_unless(auth()->user()->hasRole('owner'), 403);
 
-        // Make sure this booking belongs to the owner's apartment
-        abort_unless($booking->flat->user_id == auth()->id(), 403);
+        abort_unless(
+            (int) $booking->flat->user_id === (int) auth()->id(),
+            403
+        );
 
         $validated = $request->validate([
             'status' => ['required', 'in:confirmed,rejected'],
         ]);
 
-        // Check availability again before confirming
         if ($validated['status'] === 'confirmed') {
 
             $hasConflict = Booking::where('flat_id', $booking->flat_id)
