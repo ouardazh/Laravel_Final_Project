@@ -73,6 +73,11 @@
                             Manage Neighborhoods
                         </a>
 
+                        <a href="{{ route('admin.amenities.index') }}"
+                           class="font-medium {{ request()->routeIs('admin.amenities.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                            Manage Amenities
+                        </a>
+
                     @endif
 
                     {{-- Profile --}}
@@ -182,6 +187,11 @@
                 <a href="{{ route('admin.neighborhoods.index') }}"
                    class="block font-semibold {{ request()->routeIs('admin.neighborhoods.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     Manage Neighborhoods
+                </a>
+
+                <a href="{{ route('admin.amenities.index') }}"
+                   class="block font-semibold {{ request()->routeIs('admin.amenities.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                    Manage Amenities
                 </a>
 
             @endif

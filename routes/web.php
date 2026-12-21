@@ -13,6 +13,7 @@ use App\Http\Controllers\Owner\ReviewController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\Admin\NeighborhoodController;
+use App\Http\Controllers\Admin\AmenityController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
@@ -210,6 +211,9 @@ Route::middleware('auth')->group(function () {
         Route::put('/owner/reviews/{review}/reply', [ReviewController::class, 'reply'])
             ->name('owner.reviews.reply');
 
+
+            
+
     });
 
 });
@@ -248,6 +252,22 @@ Route::middleware(['auth', 'role:admin'])
 
         Route::delete('/neighborhoods/{neighborhood}', [NeighborhoodController::class, 'destroy'])
             ->name('neighborhoods.destroy');
+
+
+
+
+        // amenities
+        Route::get('/amenities', [AmenityController::class, 'index'])
+            ->name('amenities.index');
+
+        Route::post('/amenities', [AmenityController::class, 'store'])
+            ->name('amenities.store');
+
+        Route::put('/amenities/{amenity}', [AmenityController::class, 'update'])
+            ->name('amenities.update');
+
+        Route::delete('/amenities/{amenity}', [AmenityController::class, 'destroy'])
+            ->name('amenities.destroy');
 
     });
 
