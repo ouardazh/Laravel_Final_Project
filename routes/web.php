@@ -12,6 +12,7 @@ use App\Http\Controllers\Owner\PricePeriodController;
 use App\Http\Controllers\Owner\ReviewController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\OwnerController;
+use App\Http\Controllers\Admin\NeighborhoodController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
@@ -225,14 +226,28 @@ Route::middleware(['auth', 'role:admin'])
 
 
 
-            Route::get('/owners', [OwnerController::class, 'index'])
-    ->name('owners.index');
+        Route::get('/owners', [OwnerController::class, 'index'])
+            ->name('owners.index');
 
-Route::patch('/owners/{owner}/approve', [OwnerController::class, 'approve'])
-    ->name('owners.approve');
+        Route::patch('/owners/{owner}/approve', [OwnerController::class, 'approve'])
+            ->name('owners.approve');
 
-Route::patch('/owners/{owner}/reject', [OwnerController::class, 'reject'])
-    ->name('owners.reject');
+        Route::patch('/owners/{owner}/reject', [OwnerController::class, 'reject'])
+             ->name('owners.reject');
+
+
+             // Manage Neighborhoods
+        Route::get('/neighborhoods', [NeighborhoodController::class, 'index'])
+            ->name('neighborhoods.index');
+
+        Route::post('/neighborhoods', [NeighborhoodController::class, 'store'])
+            ->name('neighborhoods.store');
+
+        Route::put('/neighborhoods/{neighborhood}', [NeighborhoodController::class, 'update'])
+            ->name('neighborhoods.update');
+
+        Route::delete('/neighborhoods/{neighborhood}', [NeighborhoodController::class, 'destroy'])
+            ->name('neighborhoods.destroy');
 
     });
 
