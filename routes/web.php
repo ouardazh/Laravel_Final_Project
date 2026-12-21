@@ -28,7 +28,6 @@ use Illuminate\Support\Facades\Route;
 // ========================================
 
 Route::get('/', function () {
-
     $apartments = Flat::with(['neighborhood', 'photos'])
         ->where('is_published', true)
         ->latest()
@@ -40,7 +39,6 @@ Route::get('/', function () {
         ->get();
 
     return view('welcome', compact('apartments', 'neighborhoods'));
-
 });
 
 
@@ -57,7 +55,6 @@ Route::get('/flats/{flat}', [FlatController::class, 'show'])
 
 // ========================================
 // Check Apartment Availability
-// Guest + Client
 // ========================================
 
 Route::get('/flats/{flat}/availability', [BookingController::class, 'checkAvailability'])
@@ -66,7 +63,6 @@ Route::get('/flats/{flat}/availability', [BookingController::class, 'checkAvaila
 
 // ========================================
 // Booking Authentication Page
-// Guest
 // ========================================
 
 Route::get('/booking-auth', function () {
@@ -82,7 +78,6 @@ Route::middleware('auth')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', function () {
-
         $bookings = Booking::with([
             'flat.neighborhood',
             'flat.photos'
@@ -92,7 +87,6 @@ Route::middleware('auth')->group(function () {
             ->get();
 
         return view('dashboard', compact('bookings'));
-
     })->middleware('verified')->name('dashboard');
 
 
@@ -118,14 +112,16 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:client')->group(function () {
 
-        // Client My Bookings
         Route::get('/my-bookings', [BookingController::class, 'myBookings'])
             ->name('client.bookings.index');
+
+        // Client Cancel Booking
+        Route::patch('/my-bookings/{booking}/cancel', [BookingController::class, 'cancel'])
+            ->name('client.bookings.cancel');
 
         // Client Submit Review
         Route::post('/my-bookings/{booking}/reviews', [BookingController::class, 'storeReview'])
             ->name('client.bookings.reviews.store');
-
     });
 
 
@@ -135,7 +131,6 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:owner')->group(function () {
 
-        // Owner Apartments
         Route::get('/owner/neighborhoods', [ApartmentController::class, 'neighborhoods']);
 
         Route::get('/owner/apartments', [ApartmentController::class, 'index'])
@@ -144,22 +139,17 @@ Route::middleware('auth')->group(function () {
         Route::post('/owner/apartments', [ApartmentController::class, 'store'])
             ->name('owner.apartments.store');
 
-        // Create Apartment
         Route::get('/owner/apartments/create', function () {
             $neighborhoods = Neighborhood::orderBy('name')->get();
             return view('owner.apartments.create', compact('neighborhoods'));
         })->name('owner.apartments.create');
 
-
-        // Edit Apartment
         Route::get('/owner/apartments/{flat}/edit', [ApartmentController::class, 'edit'])
             ->name('owner.apartments.edit');
 
-        // Update Apartment
         Route::put('/owner/apartments/{flat}', [ApartmentController::class, 'update'])
             ->name('owner.apartments.update');
 
-        // Delete Apartment
         Route::delete('/owner/apartments/{flat}', [ApartmentController::class, 'destroy'])
             ->name('owner.apartments.destroy');
 
@@ -171,9 +161,11 @@ Route::middleware('auth')->group(function () {
         Route::patch('/owner/bookings/{booking}/status', [BookingController::class, 'updateStatus'])
             ->name('owner.bookings.updateStatus');
 
+
         // Owner Payments
         Route::post('/owner/bookings/{booking}/payments', [PaymentController::class, 'store'])
             ->name('owner.bookings.payments.store');
+
 
         // Owner Dashboard
         Route::get('/owner/dashboard', [DashboardController::class, 'index'])
@@ -211,16 +203,14 @@ Route::middleware('auth')->group(function () {
 
         Route::put('/owner/reviews/{review}/reply', [ReviewController::class, 'reply'])
             ->name('owner.reviews.reply');
-
-
-            
-
     });
-
 });
 
 
+// ========================================
 // Admin Routes
+// ========================================
+
 Route::middleware(['auth', 'role:admin'])
     ->prefix('admin')
     ->name('admin.')
@@ -230,7 +220,7 @@ Route::middleware(['auth', 'role:admin'])
             ->name('dashboard');
 
 
-
+        // Manage Owners
         Route::get('/owners', [OwnerController::class, 'index'])
             ->name('owners.index');
 
@@ -238,10 +228,10 @@ Route::middleware(['auth', 'role:admin'])
             ->name('owners.approve');
 
         Route::patch('/owners/{owner}/reject', [OwnerController::class, 'reject'])
-             ->name('owners.reject');
+            ->name('owners.reject');
 
 
-             // Manage Neighborhoods
+        // Manage Neighborhoods
         Route::get('/neighborhoods', [NeighborhoodController::class, 'index'])
             ->name('neighborhoods.index');
 
@@ -255,9 +245,7 @@ Route::middleware(['auth', 'role:admin'])
             ->name('neighborhoods.destroy');
 
 
-
-
-        // amenities
+        // Manage Amenities
         Route::get('/amenities', [AmenityController::class, 'index'])
             ->name('amenities.index');
 
@@ -271,10 +259,9 @@ Route::middleware(['auth', 'role:admin'])
             ->name('amenities.destroy');
 
 
-
+        // Manage Bookings
         Route::get('/bookings', [AdminBookingController::class, 'index'])
             ->name('bookings.index');
-
     });
 
 

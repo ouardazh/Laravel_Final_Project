@@ -34,6 +34,8 @@
 
                 @php
                     $bookingStatus = strtolower($booking->status ?? '');
+                    $canCancel = in_array($bookingStatus, ['pending', 'confirmed'])
+                        && \Carbon\Carbon::parse($booking->start_date)->isAfter(today());
                 @endphp
 
                 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
@@ -73,10 +75,10 @@
                                 <span class="inline-flex h-fit px-3 py-1 rounded-full text-sm font-semibold
                                     @if($bookingStatus === 'completed') bg-green-100 text-green-700
                                     @elseif($bookingStatus === 'confirmed') bg-blue-100 text-blue-700
-                                    @elseif(in_array($bookingStatus, ['cancelled', 'rejected'])) bg-red-100 text-red-700
+                                    @elseif(in_array($bookingStatus, ['cancelled', 'refused', 'rejected'])) bg-red-100 text-red-700
                                     @else bg-yellow-100 text-yellow-700
                                     @endif">
-                                    {{ ucfirst($bookingStatus) }}
+                                    {{ ucfirst($bookingStatus === 'rejected' ? 'refused' : $bookingStatus) }}
                                 </span>
 
                             </div>
@@ -121,13 +123,34 @@
 
                             </div>
 
-                            <div class="mt-5">
+                            {{-- Actions --}}
+                            <div class="mt-5 flex flex-wrap items-center gap-4">
+
                                 <a
                                     href="{{ route('flats.show', $booking->flat_id) }}"
                                     class="text-blue-600 hover:text-blue-800 font-semibold"
                                 >
                                     View Apartment →
                                 </a>
+
+                                @if($canCancel)
+                                    <form
+                                        action="{{ route('client.bookings.cancel', $booking) }}"
+                                        method="POST"
+                                        onsubmit="return confirm('Are you sure you want to cancel this booking?')"
+                                    >
+                                        @csrf
+                                        @method('PATCH')
+
+                                        <button
+                                            type="submit"
+                                            class="bg-red-600 hover:bg-red-700 text-white font-semibold px-4 py-2 rounded-lg transition"
+                                        >
+                                            Cancel Booking
+                                        </button>
+                                    </form>
+                                @endif
+
                             </div>
 
                         </div>
@@ -140,7 +163,6 @@
 
                             @if($booking->review)
 
-                                {{-- Existing Review --}}
                                 <div class="bg-blue-50 rounded-xl p-5">
 
                                     <h3 class="font-bold text-gray-900 mb-2">
@@ -176,7 +198,6 @@
 
                             @else
 
-                                {{-- New Review Form --}}
                                 <h3 class="text-lg font-bold text-gray-900 mb-2">
                                     How was your stay?
                                 </h3>
@@ -246,7 +267,6 @@
 
             @empty
 
-                {{-- Empty State --}}
                 <div class="bg-white rounded-2xl shadow-sm p-12 text-center">
 
                     <h2 class="text-xl font-bold text-gray-800">

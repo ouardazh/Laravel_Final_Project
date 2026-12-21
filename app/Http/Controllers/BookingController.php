@@ -37,7 +37,6 @@ class BookingController extends Controller
             ]);
         }
 
-        // Check existing bookings
         $hasBooking = Booking::where('flat_id', $flat->id)
             ->whereIn('status', ['pending', 'confirmed'])
             ->where('start_date', '<', $validated['end_date'])
@@ -51,7 +50,6 @@ class BookingController extends Controller
             ]);
         }
 
-        // Check blocked dates
         $hasBlockedDates = $flat->blockedDates()
             ->where('start_date', '<', $validated['end_date'])
             ->where('end_date', '>', $validated['start_date'])
@@ -86,7 +84,6 @@ class BookingController extends Controller
             'daily_prices' => $pricing['daily_prices'],
         ]);
     }
-
 
     // ========================================
     // Create Booking
@@ -123,7 +120,6 @@ class BookingController extends Controller
             ]);
         }
 
-        // Check existing bookings
         $hasBooking = Booking::where('flat_id', $flat->id)
             ->whereIn('status', ['pending', 'confirmed'])
             ->where('start_date', '<', $validated['end_date'])
@@ -136,7 +132,6 @@ class BookingController extends Controller
             ]);
         }
 
-        // Check blocked dates
         $hasBlockedDates = $flat->blockedDates()
             ->where('start_date', '<', $validated['end_date'])
             ->where('end_date', '>', $validated['start_date'])
@@ -176,7 +171,6 @@ class BookingController extends Controller
             ->with('success', 'Your reservation has been submitted successfully!');
     }
 
-
     // ========================================
     // Client: My Bookings
     // ========================================
@@ -198,6 +192,39 @@ class BookingController extends Controller
         return view('bookings.index', compact('bookings'));
     }
 
+    // ========================================
+    // Client: Cancel Booking
+    // ========================================
+
+    public function cancel(Booking $booking)
+    {
+        abort_unless(auth()->user()->hasRole('client'), 403);
+
+        abort_unless(
+            (int) $booking->user_id === (int) auth()->id(),
+            403
+        );
+
+        if (!in_array($booking->status, ['pending', 'confirmed'])) {
+            return back()->withErrors([
+                'booking' => 'This reservation can no longer be cancelled.',
+            ]);
+        }
+
+        if (\Carbon\Carbon::parse($booking->start_date)->isBefore(today())) {
+            return back()->withErrors([
+                'booking' => 'You cannot cancel a reservation after check-in.',
+            ]);
+        }
+
+        $booking->update([
+            'status' => 'cancelled',
+        ]);
+
+        return redirect()
+            ->route('client.bookings.index')
+            ->with('success', 'Your reservation has been cancelled successfully!');
+    }
 
     // ========================================
     // Client: Submit Review
@@ -207,20 +234,17 @@ class BookingController extends Controller
     {
         abort_unless(auth()->user()->hasRole('client'), 403);
 
-        // Make sure this booking belongs to the logged-in client
         abort_unless(
             (int) $booking->user_id === (int) auth()->id(),
             403
         );
 
-        // Only completed bookings can be reviewed
         if ($booking->status !== 'completed') {
             return back()->withErrors([
                 'review' => 'You can only review completed reservations.',
             ]);
         }
 
-        // Prevent duplicate reviews
         if ($booking->review()->exists()) {
             return back()->withErrors([
                 'review' => 'You have already reviewed this reservation.',
@@ -243,7 +267,6 @@ class BookingController extends Controller
             ->route('client.bookings.index')
             ->with('success', 'Your review has been submitted successfully!');
     }
-
 
     // ========================================
     // Calculate Booking Price
@@ -275,12 +298,10 @@ class BookingController extends Controller
         $seasonalPricingApplied = false;
 
         for ($i = 0; $i < $nights; $i++) {
-
             $currentDate = $start->copy()->addDays($i);
             $date = $currentDate->toDateString();
 
             $pricePeriod = $pricePeriods->first(function ($period) use ($date) {
-
                 $periodStart = Carbon::parse($period->start_date)->toDateString();
                 $periodEnd = Carbon::parse($period->end_date)->toDateString();
 
@@ -318,7 +339,6 @@ class BookingController extends Controller
         ];
     }
 
-
     // ========================================
     // Owner: Reservations
     // ========================================
@@ -341,7 +361,6 @@ class BookingController extends Controller
         return view('owner.bookings.index', compact('bookings'));
     }
 
-
     // ========================================
     // Owner: Update Reservation Status
     // ========================================
@@ -356,21 +375,26 @@ class BookingController extends Controller
         );
 
         $validated = $request->validate([
-            'status' => ['required', 'in:confirmed,rejected'],
+            'status' => ['required', 'in:confirmed,refused'],
         ]);
 
-        if ($validated['status'] === 'confirmed') {
+        if ($booking->status !== 'pending') {
+            return back()->withErrors([
+                'status' => 'Only pending reservations can be accepted or refused.',
+            ]);
+        }
 
+        if ($validated['status'] === 'confirmed') {
             $hasConflict = Booking::where('flat_id', $booking->flat_id)
                 ->where('id', '!=', $booking->id)
-                ->whereIn('status', ['pending', 'confirmed'])
+                ->where('status', 'confirmed')
                 ->where('start_date', '<', $booking->end_date)
                 ->where('end_date', '>', $booking->start_date)
                 ->exists();
 
             if ($hasConflict) {
                 return back()->withErrors([
-                    'status' => 'Another reservation conflicts with these dates.',
+                    'status' => 'Another confirmed reservation conflicts with these dates.',
                 ]);
             }
         }
