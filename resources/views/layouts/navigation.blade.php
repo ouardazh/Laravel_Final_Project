@@ -15,11 +15,13 @@
             {{-- Desktop Navigation --}}
             <div class="hidden sm:flex items-center gap-8">
 
-                <a href="{{ url('/') }}" class="text-gray-700 hover:text-blue-600">
+                <a href="{{ url('/') }}"
+                   class="text-gray-700 hover:text-blue-600">
                     Home
                 </a>
 
-                <a href="{{ route('flats.index') }}" class="text-gray-700 hover:text-blue-600">
+                <a href="{{ route('flats.index') }}"
+                   class="text-gray-700 hover:text-blue-600">
                     Explore Flats
                 </a>
 
@@ -29,17 +31,17 @@
                     @if(auth()->user()->hasRole('owner'))
 
                         <a href="{{ route('owner.dashboard') }}"
-                           class="text-gray-700 hover:text-blue-600 font-medium">
+                           class="font-medium {{ request()->routeIs('owner.dashboard') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                             Owner Dashboard
                         </a>
 
                         <a href="{{ route('owner.apartments.index') }}"
-                           class="text-gray-700 hover:text-blue-600 font-medium">
+                           class="font-medium {{ request()->routeIs('owner.apartments.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                             My Apartments
                         </a>
 
                         <a href="{{ route('owner.bookings.index') }}"
-                           class="text-gray-700 hover:text-blue-600 font-medium">
+                           class="font-medium {{ request()->routeIs('owner.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                             My Reservations
                         </a>
 
@@ -52,16 +54,21 @@
                         </a>
 
                         <a href="{{ route('client.bookings.index') }}"
-                           class="text-gray-700 hover:text-blue-600 font-medium">
+                           class="font-medium {{ request()->routeIs('client.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                             My Bookings
                         </a>
 
                     {{-- ADMIN --}}
                     @elseif(auth()->user()->hasRole('admin'))
 
-                        <a href="{{ route('dashboard') }}"
-                           class="text-gray-700 hover:text-blue-600">
-                            Dashboard
+                        <a href="{{ route('admin.dashboard') }}"
+                           class="font-medium {{ request()->routeIs('admin.dashboard') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                            Admin Dashboard
+                        </a>
+
+                        <a href="{{ route('admin.owners.index') }}"
+                           class="font-medium {{ request()->routeIs('admin.owners.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                            Manage Owners
                         </a>
 
                     @endif
@@ -140,17 +147,17 @@
             @if(auth()->user()->hasRole('owner'))
 
                 <a href="{{ route('owner.dashboard') }}"
-                   class="block text-gray-700 hover:text-blue-600 font-medium">
+                   class="block font-medium {{ request()->routeIs('owner.dashboard') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     Owner Dashboard
                 </a>
 
                 <a href="{{ route('owner.apartments.index') }}"
-                   class="block text-gray-700 hover:text-blue-600 font-medium">
+                   class="block font-medium {{ request()->routeIs('owner.apartments.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     My Apartments
                 </a>
 
                 <a href="{{ route('owner.bookings.index') }}"
-                   class="block text-gray-700 hover:text-blue-600 font-medium">
+                   class="block font-medium {{ request()->routeIs('owner.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     My Reservations
                 </a>
 
@@ -163,16 +170,21 @@
                 </a>
 
                 <a href="{{ route('client.bookings.index') }}"
-                   class="block text-blue-600 hover:text-blue-700 font-semibold">
+                   class="block font-semibold {{ request()->routeIs('client.bookings.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
                     My Bookings
                 </a>
 
             {{-- ADMIN MOBILE LINKS --}}
             @elseif(auth()->user()->hasRole('admin'))
 
-                <a href="{{ route('dashboard') }}"
-                   class="block text-gray-700 hover:text-blue-600">
-                    Dashboard
+                <a href="{{ route('admin.dashboard') }}"
+                   class="block font-semibold {{ request()->routeIs('admin.dashboard') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                    Admin Dashboard
+                </a>
+
+                <a href="{{ route('admin.owners.index') }}"
+                   class="block font-semibold {{ request()->routeIs('admin.owners.*') ? 'text-blue-600' : 'text-gray-700 hover:text-blue-600' }}">
+                    Manage Owners
                 </a>
 
             @endif

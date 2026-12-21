@@ -10,6 +10,8 @@ use App\Http\Controllers\Owner\DashboardController;
 use App\Http\Controllers\Owner\BlockedDateController;
 use App\Http\Controllers\Owner\PricePeriodController;
 use App\Http\Controllers\Owner\ReviewController;
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\OwnerController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
@@ -210,6 +212,29 @@ Route::middleware('auth')->group(function () {
     });
 
 });
+
+
+// Admin Routes
+Route::middleware(['auth', 'role:admin'])
+    ->prefix('admin')
+    ->name('admin.')
+    ->group(function () {
+
+        Route::get('/dashboard', [AdminDashboardController::class, 'index'])
+            ->name('dashboard');
+
+
+
+            Route::get('/owners', [OwnerController::class, 'index'])
+    ->name('owners.index');
+
+Route::patch('/owners/{owner}/approve', [OwnerController::class, 'approve'])
+    ->name('owners.approve');
+
+Route::patch('/owners/{owner}/reject', [OwnerController::class, 'reject'])
+    ->name('owners.reject');
+
+    });
 
 
 require __DIR__.'/auth.php';
