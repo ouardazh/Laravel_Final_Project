@@ -55,7 +55,6 @@
         <form action="/flats" method="GET"
               class="rounded-2xl border border-slate-100 bg-white p-6 shadow-xl md:p-8">
 
-            {{-- Search Heading --}}
             <div class="mb-6">
                 <h2 class="text-xl font-bold text-slate-900">
                     Find your perfect stay
@@ -65,7 +64,6 @@
                 </p>
             </div>
 
-            {{-- Search Fields --}}
             <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
 
                 {{-- Location --}}
@@ -152,9 +150,7 @@
                     <button
                         type="submit"
                         class="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg">
-
                         Search Apartments
-
                     </button>
                 </div>
 
@@ -166,125 +162,135 @@
 
 
     {{-- Featured Apartments --}}
-    <section id="apartments" class="max-w-7xl mx-auto px-6 py-16">
+    <section id="apartments" class="bg-slate-50 px-6 py-20">
 
-        <div class="flex justify-between items-center mb-8">
-            <div>
-                <h2 class="text-3xl font-bold text-gray-800">
-                    Featured Apartments
-                </h2>
-                <p class="text-gray-500 mt-2">
-                    Discover our best places to stay.
-                </p>
-            </div>
-        </div>
+        <div class="mx-auto max-w-7xl">
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+            {{-- Section Heading --}}
+            <div class="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 
-            @forelse ($apartments as $apartment)
+                <div>
+                    <span class="font-semibold text-blue-600">
+                        DISCOVER YOUR NEXT STAY
+                    </span>
 
-                <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                    <h2 class="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
+                        Featured Apartments
+                    </h2>
 
-                    @if ($apartment->photos->isNotEmpty())
-                        <img
-                            src="{{ asset('storage/' . $apartment->photos->first()->path) }}"
-                            alt="{{ $apartment->title }}"
-                            class="w-full h-56 object-cover"
-                        >
-                    @else
-                        <div class="w-full h-56 bg-gray-200 flex items-center justify-center text-gray-500">
-                            No image available
-                        </div>
-                    @endif
-
-                    <div class="p-5">
-
-                        <h3 class="text-xl font-bold text-gray-800">
-                            {{ $apartment->title }}
-                        </h3>
-
-                        <p class="text-gray-500 mt-2">
-                            {{ $apartment->neighborhood->name ?? 'Al Hoceima' }}
-                        </p>
-
-                        <p class="text-gray-600 mt-3">
-                            {{ $apartment->beds }} beds ·
-                            {{ $apartment->bathrooms }} bathrooms ·
-                            {{ $apartment->max_guests }} guests
-                        </p>
-
-                        <div class="mt-4">
-                            <span class="text-blue-600 font-bold text-xl">
-                                {{ $apartment->price_per_night }} MAD
-                            </span>
-                            <span class="text-gray-500"> / night</span>
-                        </div>
-
-                    </div>
+                    <p class="mt-3 max-w-xl text-slate-500">
+                        Explore our handpicked apartments and enjoy
+                        unforgettable moments in Al Hoceima.
+                    </p>
                 </div>
 
-            @empty
+                <a href="{{ route('flats.index') }}"
+                   class="w-fit rounded-xl border border-blue-600 px-5 py-3 font-semibold text-blue-600 transition hover:bg-blue-600 hover:text-white">
+                    View All Apartments
+                </a>
 
-                <p class="text-gray-500 col-span-3">
-                    No apartments available at the moment.
-                </p>
-
-            @endforelse
-
-        </div>
-    </section>
-
-
-    {{-- Popular Neighborhoods --}}
-    <section class="bg-gray-50 py-16">
-
-        <div class="max-w-7xl mx-auto px-6">
-
-            <div class="mb-8">
-                <h2 class="text-3xl font-bold text-gray-800">
-                    Explore Popular Neighborhoods
-                </h2>
-
-                <p class="text-gray-500 mt-2">
-                    Discover the beautiful areas of Al Hoceima.
-                </p>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
 
-                @forelse ($neighborhoods as $neighborhood)
+            {{-- Apartment Cards --}}
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
 
-                    <div class="bg-white rounded-2xl shadow-md overflow-hidden">
+                @forelse ($apartments as $apartment)
 
-                        @if ($neighborhood->photo)
-                            <img
-                                src="{{ asset('storage/' . $neighborhood->photo) }}"
-                                alt="{{ $neighborhood->name }}"
-                                class="w-full h-52 object-cover"
-                            >
-                        @else
-                            <div class="w-full h-52 bg-blue-100 flex items-center justify-center text-blue-600">
-                                No image available
-                            </div>
-                        @endif
+                    <div class="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl">
 
+                        {{-- Apartment Image --}}
+                        <div class="relative overflow-hidden">
+
+                            @if ($apartment->photos->isNotEmpty())
+                                <img
+                                    src="{{ asset('storage/' . $apartment->photos->first()->path) }}"
+                                    alt="{{ $apartment->title }}"
+                                    class="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
+                                >
+                            @else
+                                <div class="flex h-64 w-full items-center justify-center bg-slate-200 text-slate-500">
+                                    No image available
+                                </div>
+                            @endif
+
+                            <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-blue-600 shadow-sm">
+                                Featured
+                            </span>
+
+                        </div>
+
+
+                        {{-- Apartment Information --}}
                         <div class="p-5">
-                            <h3 class="text-xl font-bold text-gray-800">
-                                {{ $neighborhood->name }}
+
+                            {{-- Location --}}
+                            <div class="mb-3 flex items-center justify-between gap-3">
+
+                                <span class="text-sm text-slate-500">
+                                    {{ $apartment->neighborhood->name ?? 'Al Hoceima' }}
+                                </span>
+
+                                <span class="shrink-0 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-600">
+                                    Al Hoceima
+                                </span>
+
+                            </div>
+
+
+                            {{-- Title --}}
+                            <h3 class="text-xl font-bold text-slate-900">
+                                {{ $apartment->title }}
                             </h3>
 
-                            <p class="text-gray-500 mt-2">
-                                {{ $neighborhood->description }}
-                            </p>
+
+                            {{-- Apartment Features --}}
+                            <div class="mt-4 flex flex-wrap gap-4 text-sm text-slate-500">
+
+                                <span>
+                                    👥 {{ $apartment->max_guests }} Guests
+                                </span>
+
+                                <span>
+                                    🛏️ {{ $apartment->beds }} Beds
+                                </span>
+
+                                <span>
+                                    🚿 {{ $apartment->bathrooms }} Bathrooms
+                                </span>
+
+                            </div>
+
+
+                            {{-- Price and Details --}}
+                            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4 gap-3">
+
+                                <p class="text-lg font-bold text-blue-600">
+                                    {{ $apartment->price_per_night }} MAD
+
+                                    <span class="text-sm font-normal text-slate-500">
+                                        / night
+                                    </span>
+                                </p>
+
+                                <a href="{{ route('flats.show', $apartment) }}"
+                                   class="shrink-0 rounded-lg bg-blue-600 px-4 py-2 font-semibold text-white transition hover:bg-blue-700">
+                                    View Details
+                                </a>
+
+                            </div>
+
                         </div>
 
                     </div>
 
                 @empty
 
-                    <p class="text-gray-500">
-                        No neighborhoods available.
-                    </p>
+                    <div class="col-span-full rounded-2xl bg-white p-10 text-center shadow-sm">
+                        <p class="text-slate-500">
+                            No apartments available at the moment.
+                        </p>
+                    </div>
 
                 @endforelse
 
@@ -293,5 +299,111 @@
         </div>
 
     </section>
+
+
+    
+{{-- Popular Neighborhoods --}}
+<section id="neighborhoods" class="bg-slate-50 px-6 py-20">
+
+    <div class="mx-auto max-w-7xl">
+
+        {{-- Section Heading --}}
+        <div class="mb-10">
+
+            <span class="font-semibold text-blue-600">
+                EXPLORE AL HOCEIMA
+            </span>
+
+            <h2 class="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
+                Explore Popular Neighborhoods
+            </h2>
+
+            <p class="mt-3 max-w-xl text-slate-500">
+                Discover the beautiful neighborhoods of Al Hoceima
+                and find the perfect location for your next stay.
+            </p>
+
+        </div>
+
+
+        {{-- Neighborhood Cards --}}
+        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+
+            @forelse ($neighborhoods as $neighborhood)
+
+                <div class="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl">
+
+                    {{-- Neighborhood Image --}}
+                    <div class="relative overflow-hidden">
+
+                        @if ($neighborhood->photo)
+
+                            <img
+                                src="{{ asset('storage/' . $neighborhood->photo) }}"
+                                alt="{{ $neighborhood->name }}"
+                                class="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
+                            >
+
+                        @else
+
+                            <div class="flex h-64 w-full items-center justify-center bg-blue-50 text-blue-600">
+                                No image available
+                            </div>
+
+                        @endif
+
+                        {{-- Badge --}}
+                        <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-blue-600 shadow-sm">
+                            Popular Area
+                        </span>
+
+                    </div>
+
+
+                    {{-- Neighborhood Information --}}
+                    <div class="p-5">
+
+                        <h3 class="text-xl font-bold text-slate-900">
+                            {{ $neighborhood->name }}
+                        </h3>
+
+                        <p class="mt-3 min-h-[48px] leading-relaxed text-slate-500">
+                            {{ $neighborhood->description }}
+                        </p>
+
+                        {{-- Bottom Decoration --}}
+                        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+
+                            <span class="text-sm font-medium text-slate-500">
+                                Al Hoceima, Morocco
+                            </span>
+
+                            <a href="{{ route('flats.index', ['location' => $neighborhood->name]) }}"
+                            class="font-semibold text-blue-600 transition hover:text-blue-700">
+                              Discover →
+                             </a>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            @empty
+
+                <div class="col-span-full rounded-2xl bg-white p-10 text-center shadow-sm">
+                    <p class="text-slate-500">
+                        No neighborhoods available.
+                    </p>
+                </div>
+
+            @endforelse
+
+        </div>
+
+    </div>
+
+</section>
+
 
 </x-app-layout>
