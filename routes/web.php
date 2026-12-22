@@ -22,7 +22,6 @@ use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
-use App\Models\Booking;
 
 use Illuminate\Support\Facades\Route;
 
@@ -80,17 +79,25 @@ Route::get('/booking-auth', function () {
 
 Route::middleware('auth')->group(function () {
 
-    // Default Dashboard (existing)
+    // Role-based Dashboard Redirect
     Route::get('/dashboard', function () {
-        $bookings = Booking::with([
-            'flat.neighborhood',
-            'flat.photos'
-        ])
-            ->where('user_id', auth()->id())
-            ->latest()
-            ->get();
 
-        return view('dashboard', compact('bookings'));
+        $user = auth()->user();
+
+        if ($user->hasRole('admin')) {
+            return redirect()->route('admin.dashboard');
+        }
+
+        if ($user->hasRole('owner')) {
+            return redirect()->route('owner.dashboard');
+        }
+
+        if ($user->hasRole('client')) {
+            return redirect()->route('client.dashboard');
+        }
+
+        abort(403);
+
     })->middleware('verified')->name('dashboard');
 
 
@@ -116,19 +123,15 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('role:client')->group(function () {
 
-        // Client Dashboard
         Route::get('/client/dashboard', [ClientDashboardController::class, 'index'])
             ->name('client.dashboard');
 
-        // Client Bookings
         Route::get('/my-bookings', [BookingController::class, 'myBookings'])
             ->name('client.bookings.index');
 
-        // Client Cancel Booking
         Route::patch('/my-bookings/{booking}/cancel', [BookingController::class, 'cancel'])
             ->name('client.bookings.cancel');
 
-        // Client Submit Review
         Route::post('/my-bookings/{booking}/reviews', [BookingController::class, 'storeReview'])
             ->name('client.bookings.reviews.store');
     });

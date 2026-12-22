@@ -1,109 +1,171 @@
-<!-- <!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BackHome</title>
-
-    @viteReactRefresh
-    @vite(['resources/css/app.css', 'resources/js/app.jsx'])
-</head>
-<body>
-    <div id="root"></div>
-</body>
-</html> -->
-
-
 
 <x-app-layout>
-    <section class="bg-blue-600 text-white py-24">
-        <div class="max-w-7xl mx-auto px-6 text-center">
-            <h1 class="text-4xl md:text-6xl font-bold mb-6">
-                Find Your Perfect Summer Stay
-            </h1>
 
-            <p class="text-lg mb-8">
-                Discover beautiful apartments in Al Hoceima.
-            </p>
+    {{-- Hero Section --}}
+    <section class="max-w-7xl mx-auto px-6 sm:px-8 py-16 md:py-20">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
 
-            <a href="#apartments"
-               class="bg-white text-blue-600 px-8 py-3 rounded-lg font-semibold hover:bg-gray-100">
-                Explore Apartments
-            </a>
+            {{-- Hero Content --}}
+            <div>
+                <span class="inline-block bg-blue-50 text-blue-700 px-4 py-2 rounded-full text-sm font-semibold">
+                    Discover Al Hoceima
+                </span>
+
+                <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold text-slate-900 leading-tight mt-6">
+                    Find your
+                    <span class="text-blue-600"> perfect </span>
+                    place to stay.
+                </h1>
+
+                <p class="text-gray-500 text-lg mt-6 leading-relaxed max-w-xl">
+                    Discover beautiful apartments and unforgettable
+                    stays in Al Hoceima. Your next home away from home
+                    is waiting for you.
+                </p>
+
+                <a href="#apartments"
+                   class="inline-block mt-8 bg-blue-600 text-white px-8 py-4 rounded-xl font-semibold shadow-lg shadow-blue-200 hover:bg-blue-700 transition duration-300">
+                    Explore Apartments →
+                </a>
+            </div>
+
+            {{-- Hero Image --}}
+            <div class="relative">
+                <img
+                    src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1000"
+                    alt="Mediterranean coastal destination"
+                    class="w-full h-[320px] md:h-[420px] object-cover rounded-3xl shadow-xl"
+                >
+
+                <div class="absolute bottom-6 left-6 bg-white p-4 rounded-2xl shadow-lg">
+                    <p class="text-gray-500 text-sm">Your destination</p>
+                    <p class="font-bold text-slate-900 text-lg">
+                        Al Hoceima, Morocco
+                    </p>
+                </div>
+            </div>
+
         </div>
     </section>
 
 
-    <!-- // Search ------------------------------- -->
+    {{-- Search Form --}}
+    <section class="relative z-10 mx-auto -mt-8 max-w-7xl px-5 pb-16">
 
-    <!-- Search Form -->
-    <section class="max-w-5xl mx-auto px-6 -mt-8 relative z-10">
         <form action="/flats" method="GET"
-              class="bg-white p-6 rounded-2xl shadow-lg">
+              class="rounded-2xl border border-slate-100 bg-white p-6 shadow-xl md:p-8">
 
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            {{-- Search Heading --}}
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-slate-900">
+                    Find your perfect stay
+                </h2>
+                <p class="mt-1 text-sm text-slate-500">
+                    Search for apartments in Al Hoceima.
+                </p>
+            </div>
 
-                <!-- Location -->
+            {{-- Search Fields --}}
+            <div class="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-5">
+
+                {{-- Location --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
                         Location
                     </label>
+
                     <select name="location"
-                            class="w-full border-gray-300 rounded-lg">
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+
                         <option value="">All neighborhoods</option>
-                        <option value="Quemado">Quemado</option>
-                        <option value="Cala Bonita">Cala Bonita</option>
-                        <option value="Centre Ville">Centre Ville</option>
-                        <option value="Sfiha">Sfiha</option>
+
+                        <option value="Quemado" {{ request('location') == 'Quemado' ? 'selected' : '' }}>
+                            Quemado
+                        </option>
+
+                        <option value="Cala Bonita" {{ request('location') == 'Cala Bonita' ? 'selected' : '' }}>
+                            Cala Bonita
+                        </option>
+
+                        <option value="Centre Ville" {{ request('location') == 'Centre Ville' ? 'selected' : '' }}>
+                            Centre Ville
+                        </option>
+
+                        <option value="Sfiha" {{ request('location') == 'Sfiha' ? 'selected' : '' }}>
+                            Sfiha
+                        </option>
+
                     </select>
                 </div>
 
-                <!-- Check-in -->
+                {{-- Check-in --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
                         Check-in
                     </label>
-                    <input type="date" name="check_in"
-                           class="w-full border-gray-300 rounded-lg">
+
+                    <input
+                        type="date"
+                        name="check_in"
+                        value="{{ request('check_in') }}"
+                        min="{{ now()->toDateString() }}"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                    >
                 </div>
 
-                <!-- Check-out -->
+                {{-- Check-out --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
                         Check-out
                     </label>
-                    <input type="date" name="check_out"
-                           class="w-full border-gray-300 rounded-lg">
+
+                    <input
+                        type="date"
+                        name="check_out"
+                        value="{{ request('check_out') }}"
+                        min="{{ request('check_in') ?: now()->toDateString() }}"
+                        class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                    >
                 </div>
 
-                <!-- Guests -->
+                {{-- Guests --}}
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700 mb-2">
+                    <label class="mb-2 block text-sm font-semibold text-slate-700">
                         Guests
                     </label>
+
                     <select name="guests"
-                            class="w-full border-gray-300 rounded-lg">
+                            class="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100">
+
                         @for ($i = 1; $i <= 10; $i++)
-                            <option value="{{ $i }}">{{ $i }} Guests</option>
+                            <option value="{{ $i }}"
+                                {{ request('guests', 1) == $i ? 'selected' : '' }}>
+                                {{ $i }} {{ $i === 1 ? 'Guest' : 'Guests' }}
+                            </option>
                         @endfor
+
                     </select>
+                </div>
+
+                {{-- Search Button --}}
+                <div class="flex items-end">
+                    <button
+                        type="submit"
+                        class="w-full rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-md transition duration-300 hover:-translate-y-0.5 hover:bg-blue-700 hover:shadow-lg">
+
+                        Search Apartments
+
+                    </button>
                 </div>
 
             </div>
 
-            <button type="submit"
-                    class="w-full mt-5 bg-blue-600 text-white py-3 rounded-lg font-semibold hover:bg-blue-700 transition">
-                Search Apartments
-            </button>
-
         </form>
+
     </section>
 
 
-    <!-- //------------------------------------------ -->
-
-    
-    <!-- Featured Apartments -->
+    {{-- Featured Apartments --}}
     <section id="apartments" class="max-w-7xl mx-auto px-6 py-16">
 
         <div class="flex justify-between items-center mb-8">
@@ -173,11 +235,7 @@
     </section>
 
 
-
-
-
-
-    <!-- Popular Neighborhoods -->
+    {{-- Popular Neighborhoods --}}
     <section class="bg-gray-50 py-16">
 
         <div class="max-w-7xl mx-auto px-6">
@@ -235,6 +293,5 @@
         </div>
 
     </section>
-
 
 </x-app-layout>
