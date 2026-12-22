@@ -5,10 +5,13 @@
 
         {{-- Brand --}}
         <div class="md:col-span-2">
-            <a href="{{ url('/') }}"
-               class="text-3xl font-bold text-blue-400">
+            {{-- Logo --}}
+        <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-1">
+            <span class="text-2xl font-extrabold tracking-tight text-blue-700 sm:text-3xl">
                 BlueNest
-            </a>
+            </span>
+            <span class="text-3xl font-extrabold text-cyan-500">.</span>
+        </a>
 
             <p class="mt-4 max-w-md leading-7 text-slate-400">
                 Find your perfect stay in Al Hoceima. Discover beautiful

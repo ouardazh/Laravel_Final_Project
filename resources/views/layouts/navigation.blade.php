@@ -7,7 +7,7 @@
         {{-- Logo --}}
         <a href="{{ url('/') }}" class="flex shrink-0 items-center gap-1">
             <span class="text-2xl font-extrabold tracking-tight text-blue-700 sm:text-3xl">
-                BackHome
+                BlueNest
             </span>
             <span class="text-3xl font-extrabold text-cyan-500">.</span>
         </a>
