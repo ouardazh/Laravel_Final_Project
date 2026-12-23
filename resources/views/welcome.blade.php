@@ -1,5 +1,5 @@
-
 <x-app-layout>
+    
 
     {{-- Hero Section --}}
     <section class="max-w-7xl mx-auto px-6 sm:px-8 py-16 md:py-20">
