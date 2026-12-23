@@ -1,4 +1,3 @@
-
 <?php
 
 use App\Http\Controllers\ProfileController;
@@ -20,7 +19,7 @@ use App\Http\Controllers\Admin\NeighborhoodController;
 use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
 use App\Http\Controllers\Admin\FlatController as AdminFlatController;
-
+use App\Http\Controllers\FavoriteController;
 use App\Models\Flat;
 use App\Models\Neighborhood;
 
@@ -135,6 +134,18 @@ Route::middleware('auth')->group(function () {
 
         Route::post('/my-bookings/{booking}/reviews', [BookingController::class, 'storeReview'])
             ->name('client.bookings.reviews.store');
+
+
+
+        // Favorites
+        Route::get('/favorites', [FavoriteController::class, 'index'])
+           ->name('client.favorites.index');
+
+        Route::post('/favorites/{flat}', [FavoriteController::class, 'store'])
+           ->name('client.favorites.store');
+
+        Route::delete('/favorites/{flat}', [FavoriteController::class, 'destroy'])
+           ->name('client.favorites.destroy');
     });
 
 

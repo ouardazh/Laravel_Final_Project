@@ -1,3 +1,4 @@
+
 <x-app-layout>
 
     {{-- Hero Section --}}
@@ -213,9 +214,78 @@
                                 </div>
                             @endif
 
+                            {{-- Featured Badge --}}
                             <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-blue-600 shadow-sm">
                                 Featured
                             </span>
+
+                            {{-- Favorite Heart --}}
+                            @auth
+                                @if (auth()->user()->hasRole('client'))
+
+                                    @php
+                                        $isFavorite = auth()->user()
+                                            ->favorites
+                                            ->contains('id', $apartment->id);
+                                    @endphp
+
+                                    <div class="absolute right-4 top-4 z-10">
+
+                                        @if ($isFavorite)
+
+                                            {{-- Remove Favorite --}}
+                                            <form action="{{ route('client.favorites.destroy', $apartment) }}"
+                                                  method="POST">
+                                                @csrf
+                                                @method('DELETE')
+
+                                                <button type="submit"
+                                                        title="Remove from favorites"
+                                                        class="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110 hover:bg-red-50">
+
+                                                    <svg class="h-6 w-6 text-red-500"
+                                                         fill="currentColor"
+                                                         viewBox="0 0 24 24">
+                                                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+                                                        2 5.42 4.42 3 7.5 3c1.74 0 3.41.81
+                                                        4.5 2.09C13.09 3.81 14.76 3
+                                                        16.5 3 19.58 3 22 5.42 22 8.5c0
+                                                        3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                                                    </svg>
+
+                                                </button>
+                                            </form>
+
+                                        @else
+
+                                            {{-- Add Favorite --}}
+                                            <form action="{{ route('client.favorites.store', $apartment) }}"
+                                                  method="POST">
+                                                @csrf
+
+                                                <button type="submit"
+                                                        title="Add to favorites"
+                                                        class="flex h-11 w-11 items-center justify-center rounded-full bg-white shadow-md transition hover:scale-110 hover:bg-red-50">
+
+                                                    <svg class="h-6 w-6 text-gray-500 transition hover:text-red-500"
+                                                         fill="none"
+                                                         stroke="currentColor"
+                                                         stroke-width="1.8"
+                                                         viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round"
+                                                              stroke-linejoin="round"
+                                                              d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/>
+                                                    </svg>
+
+                                                </button>
+                                            </form>
+
+                                        @endif
+
+                                    </div>
+
+                                @endif
+                            @endauth
 
                         </div>
 
@@ -300,109 +370,107 @@
     </section>
 
 
-    
-{{-- Popular Neighborhoods --}}
-<section id="neighborhoods" class="bg-slate-50 px-6 py-20">
+    {{-- Popular Neighborhoods --}}
+    <section id="neighborhoods" class="bg-slate-50 px-6 py-20">
 
-    <div class="mx-auto max-w-7xl">
+        <div class="mx-auto max-w-7xl">
 
-        {{-- Section Heading --}}
-        <div class="mb-10">
+            {{-- Section Heading --}}
+            <div class="mb-10">
 
-            <span class="font-semibold text-blue-600">
-                EXPLORE AL HOCEIMA
-            </span>
+                <span class="font-semibold text-blue-600">
+                    EXPLORE AL HOCEIMA
+                </span>
 
-            <h2 class="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
-                Explore Popular Neighborhoods
-            </h2>
+                <h2 class="mt-2 text-3xl font-bold text-slate-900 md:text-4xl">
+                    Explore Popular Neighborhoods
+                </h2>
 
-            <p class="mt-3 max-w-xl text-slate-500">
-                Discover the beautiful neighborhoods of Al Hoceima
-                and find the perfect location for your next stay.
-            </p>
+                <p class="mt-3 max-w-xl text-slate-500">
+                    Discover the beautiful neighborhoods of Al Hoceima
+                    and find the perfect location for your next stay.
+                </p>
 
-        </div>
-
-
-        {{-- Neighborhood Cards --}}
-        <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-
-            @forelse ($neighborhoods as $neighborhood)
-
-                <div class="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl">
-
-                    {{-- Neighborhood Image --}}
-                    <div class="relative overflow-hidden">
-
-                        @if ($neighborhood->photo)
-
-                            <img
-                                src="{{ asset('storage/' . $neighborhood->photo) }}"
-                                alt="{{ $neighborhood->name }}"
-                                class="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
-                            >
-
-                        @else
-
-                            <div class="flex h-64 w-full items-center justify-center bg-blue-50 text-blue-600">
-                                No image available
-                            </div>
-
-                        @endif
-
-                        {{-- Badge --}}
-                        <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-blue-600 shadow-sm">
-                            Popular Area
-                        </span>
-
-                    </div>
+            </div>
 
 
-                    {{-- Neighborhood Information --}}
-                    <div class="p-5">
+            {{-- Neighborhood Cards --}}
+            <div class="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
 
-                        <h3 class="text-xl font-bold text-slate-900">
-                            {{ $neighborhood->name }}
-                        </h3>
+                @forelse ($neighborhoods as $neighborhood)
 
-                        <p class="mt-3 min-h-[48px] leading-relaxed text-slate-500">
-                            {{ $neighborhood->description }}
-                        </p>
+                    <div class="group overflow-hidden rounded-2xl bg-white shadow-sm transition duration-300 hover:-translate-y-2 hover:shadow-xl">
 
-                        {{-- Bottom Decoration --}}
-                        <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+                        {{-- Neighborhood Image --}}
+                        <div class="relative overflow-hidden">
 
-                            <span class="text-sm font-medium text-slate-500">
-                                Al Hoceima, Morocco
+                            @if ($neighborhood->photo)
+
+                                <img
+                                    src="{{ asset('storage/' . $neighborhood->photo) }}"
+                                    alt="{{ $neighborhood->name }}"
+                                    class="h-64 w-full object-cover transition duration-500 group-hover:scale-105"
+                                >
+
+                            @else
+
+                                <div class="flex h-64 w-full items-center justify-center bg-blue-50 text-blue-600">
+                                    No image available
+                                </div>
+
+                            @endif
+
+                            {{-- Badge --}}
+                            <span class="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-blue-600 shadow-sm">
+                                Popular Area
                             </span>
 
-                            <a href="{{ route('flats.index', ['location' => $neighborhood->name]) }}"
-                            class="font-semibold text-blue-600 transition hover:text-blue-700">
-                              Discover →
-                             </a>
+                        </div>
+
+
+                        {{-- Neighborhood Information --}}
+                        <div class="p-5">
+
+                            <h3 class="text-xl font-bold text-slate-900">
+                                {{ $neighborhood->name }}
+                            </h3>
+
+                            <p class="mt-3 min-h-[48px] leading-relaxed text-slate-500">
+                                {{ $neighborhood->description }}
+                            </p>
+
+                            {{-- Bottom Decoration --}}
+                            <div class="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
+
+                                <span class="text-sm font-medium text-slate-500">
+                                    Al Hoceima, Morocco
+                                </span>
+
+                                <a href="{{ route('flats.index', ['location' => $neighborhood->name]) }}"
+                                   class="font-semibold text-blue-600 transition hover:text-blue-700">
+                                    Discover →
+                                </a>
+
+                            </div>
 
                         </div>
 
                     </div>
 
-                </div>
+                @empty
 
-            @empty
+                    <div class="col-span-full rounded-2xl bg-white p-10 text-center shadow-sm">
+                        <p class="text-slate-500">
+                            No neighborhoods available.
+                        </p>
+                    </div>
 
-                <div class="col-span-full rounded-2xl bg-white p-10 text-center shadow-sm">
-                    <p class="text-slate-500">
-                        No neighborhoods available.
-                    </p>
-                </div>
+                @endforelse
 
-            @endforelse
+            </div>
 
         </div>
 
-    </div>
-
-</section>
-
+    </section>
 
 </x-app-layout>

@@ -87,7 +87,7 @@
 
                         <a href="{{ route('admin.flats.index') }}"
                            class="whitespace-nowrap px-3 py-5 text-sm font-semibold transition hover:text-blue-600 {{ request()->routeIs('admin.flats.*') ? 'border-b-2 border-blue-600 text-blue-700' : 'text-gray-600' }}">
-                           Manage Flats
+                            Manage Flats
                         </a>
 
                         <a href="{{ route('admin.neighborhoods.index') }}"
@@ -120,6 +120,12 @@
                            href="{{ route('admin.owners.index') }}"
                            class="font-semibold transition hover:text-blue-600 {{ request()->routeIs('admin.owners.*') ? 'text-blue-700' : 'text-gray-600' }}">
                             Manage Owners
+                        </a>
+
+                        <a @click="open = false"
+                           href="{{ route('admin.flats.index') }}"
+                           class="font-semibold transition hover:text-blue-600 {{ request()->routeIs('admin.flats.*') ? 'text-blue-700' : 'text-gray-600' }}">
+                            Manage Flats
                         </a>
 
                         <a @click="open = false"
@@ -221,13 +227,18 @@
                     @elseif(auth()->user()->hasRole('client'))
 
                         <a href="{{ route('dashboard') }}"
-                           class="whitespace-nowrap font-medium text-gray-600 transition hover:text-blue-600">
+                           class="whitespace-nowrap font-medium transition hover:text-blue-600 {{ request()->routeIs('dashboard') ? 'text-blue-700' : 'text-gray-600' }}">
                             Dashboard
                         </a>
 
                         <a href="{{ route('client.bookings.index') }}"
                            class="whitespace-nowrap font-medium transition hover:text-blue-600 {{ request()->routeIs('client.bookings.*') ? 'text-blue-700' : 'text-gray-600' }}">
                             My Bookings
+                        </a>
+
+                        <a href="{{ route('client.favorites.index') }}"
+                           class="whitespace-nowrap font-medium transition hover:text-blue-600 {{ request()->routeIs('client.favorites.*') ? 'text-blue-700' : 'text-gray-600' }}">
+                            My Favorites
                         </a>
 
                     @endif
@@ -292,16 +303,19 @@
                     @if(auth()->user()->hasRole('owner'))
 
                         <a href="{{ route('owner.dashboard') }}"
+                           @click="open = false"
                            class="font-medium transition hover:text-blue-600 {{ request()->routeIs('owner.dashboard') ? 'text-blue-700' : 'text-gray-600' }}">
                             Owner Dashboard
                         </a>
 
                         <a href="{{ route('owner.apartments.index') }}"
+                           @click="open = false"
                            class="font-medium transition hover:text-blue-600 {{ request()->routeIs('owner.apartments.*') ? 'text-blue-700' : 'text-gray-600' }}">
                             My Apartments
                         </a>
 
                         <a href="{{ route('owner.bookings.index') }}"
+                           @click="open = false"
                            class="font-medium transition hover:text-blue-600 {{ request()->routeIs('owner.bookings.*') ? 'text-blue-700' : 'text-gray-600' }}">
                             My Reservations
                         </a>
@@ -309,13 +323,21 @@
                     @elseif(auth()->user()->hasRole('client'))
 
                         <a href="{{ route('dashboard') }}"
+                           @click="open = false"
                            class="font-medium text-gray-600 transition hover:text-blue-600">
                             Dashboard
                         </a>
 
                         <a href="{{ route('client.bookings.index') }}"
+                           @click="open = false"
                            class="font-semibold transition hover:text-blue-600 {{ request()->routeIs('client.bookings.*') ? 'text-blue-700' : 'text-gray-600' }}">
                             My Bookings
+                        </a>
+
+                        <a href="{{ route('client.favorites.index') }}"
+                           @click="open = false"
+                           class="font-semibold transition hover:text-blue-600 {{ request()->routeIs('client.favorites.*') ? 'text-blue-700' : 'text-gray-600' }}">
+                            My Favorites
                         </a>
 
                     @endif
@@ -323,6 +345,7 @@
                     <div class="my-2 border-t border-gray-100"></div>
 
                     <a href="{{ route('profile.edit') }}"
+                       @click="open = false"
                        class="font-medium text-gray-700 transition hover:text-blue-600">
                         Profile
                     </a>
@@ -425,11 +448,13 @@
                 <div class="my-2 border-t border-gray-100"></div>
 
                 <a href="{{ route('login') }}"
+                   @click="open = false"
                    class="rounded-full border border-blue-600 py-3 text-center font-semibold text-blue-600 transition hover:bg-blue-50">
                     Login
                 </a>
 
                 <a href="{{ route('register') }}"
+                   @click="open = false"
                    class="rounded-full bg-blue-600 py-3 text-center font-semibold text-white transition hover:bg-blue-700">
                     Register
                 </a>

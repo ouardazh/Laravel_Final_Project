@@ -1,4 +1,3 @@
-
 <x-app-layout>
 
     <section class="max-w-7xl mx-auto px-6 py-12">
@@ -157,19 +156,76 @@
                 <div class="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition">
 
                     <!-- Apartment Image -->
-                    <a href="{{ route('flats.show', $apartment->id) }}">
+                    <div class="relative">
 
-                        @if ($apartment->photos->isNotEmpty())
-                            <img src="{{ asset('storage/' . $apartment->photos->first()->path) }}"
-                                 alt="{{ $apartment->title }}"
-                                 class="w-full h-56 object-cover hover:scale-105 transition duration-300">
-                        @else
-                            <div class="w-full h-56 bg-gray-200 flex items-center justify-center text-gray-500">
-                                No image available
-                            </div>
-                        @endif
+                        <a href="{{ route('flats.show', $apartment->id) }}">
 
-                    </a>
+                            @if ($apartment->photos->isNotEmpty())
+                                <img src="{{ asset('storage/' . $apartment->photos->first()->path) }}"
+                                     alt="{{ $apartment->title }}"
+                                     class="w-full h-56 object-cover hover:scale-105 transition duration-300">
+                            @else
+                                <div class="w-full h-56 bg-gray-200 flex items-center justify-center text-gray-500">
+                                    No image available
+                                </div>
+                            @endif
+
+                        </a>
+
+                        <!-- Favorite Button: Clients Only -->
+                        @auth
+                            @if (auth()->user()->hasRole('client'))
+
+                                @php
+                                    $isFavorite = auth()->user()
+                                        ->favorites
+                                        ->contains('id', $apartment->id);
+                                @endphp
+
+                                <form action="{{ $isFavorite
+                                        ? route('client.favorites.destroy', $apartment->id)
+                                        : route('client.favorites.store', $apartment->id) }}"
+                                      method="POST"
+                                      class="absolute top-4 right-4">
+
+                                    @csrf
+
+                                    @if ($isFavorite)
+                                        @method('DELETE')
+                                    @endif
+
+                                    <button type="submit"
+                                            aria-label="{{ $isFavorite ? 'Remove from favorites' : 'Add to favorites' }}"
+                                            title="{{ $isFavorite ? 'Remove from favorites' : 'Add to favorites' }}"
+                                            class="w-11 h-11 rounded-full bg-white shadow-lg flex items-center justify-center hover:scale-110 transition">
+
+                                        @if ($isFavorite)
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                 viewBox="0 0 24 24"
+                                                 fill="currentColor"
+                                                 class="w-6 h-6 text-red-500">
+                                                <path d="M11.645 20.91a.75.75 0 0 0 .71 0l.001-.001c.061-.033.153-.084.27-.15.235-.134.572-.333.985-.59.825-.514 1.96-1.28 3.1-2.25C19.02 16.02 21.5 13.4 21.5 10.25a5.75 5.75 0 0 0-9.5-4.36 5.75 5.75 0 0 0-9.5 4.36c0 3.15 2.48 5.77 4.79 7.67 1.14.97 2.275 1.736 3.1 2.25.413.257.75.456.985.59.117.066.209.117.27.15Z"/>
+                                            </svg>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg"
+                                                 fill="none"
+                                                 viewBox="0 0 24 24"
+                                                 stroke-width="1.7"
+                                                 stroke="currentColor"
+                                                 class="w-6 h-6 text-gray-600 hover:text-red-500">
+                                                <path stroke-linecap="round"
+                                                      stroke-linejoin="round"
+                                                      d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733C11.285 4.876 9.623 3.75 7.688 3.75 5.099 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z"/>
+                                            </svg>
+                                        @endif
+
+                                    </button>
+                                </form>
+
+                            @endif
+                        @endauth
+
+                    </div>
 
                     <!-- Apartment Information -->
                     <div class="p-5">
