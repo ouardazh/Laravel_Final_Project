@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\OwnerController;
 use App\Http\Controllers\Admin\NeighborhoodController;
 use App\Http\Controllers\Admin\AmenityController;
 use App\Http\Controllers\Admin\BookingController as AdminBookingController;
+use App\Http\Controllers\Admin\FlatController as AdminFlatController;
 
 use App\Models\Flat;
 use App\Models\Neighborhood;
@@ -276,6 +277,23 @@ Route::middleware(['auth', 'role:admin'])
         // Manage Bookings
         Route::get('/bookings', [AdminBookingController::class, 'index'])
             ->name('bookings.index');
+
+
+
+
+
+        // Manage Flats
+        Route::get('/flats', [AdminFlatController::class, 'index'])
+           ->name('flats.index');
+
+        Route::patch('/flats/{flat}/publish', [AdminFlatController::class, 'publish'])
+           ->name('flats.publish');
+
+        Route::patch('/flats/{flat}/unpublish', [AdminFlatController::class, 'unpublish'])
+           ->name('flats.unpublish');
+
+        Route::delete('/flats/{flat}', [AdminFlatController::class, 'destroy'])
+           ->name('flats.destroy');
     });
 
 

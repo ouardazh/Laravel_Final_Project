@@ -1,4 +1,3 @@
-
 <x-app-layout>
 
     {{-- Hero Section --}}
@@ -32,7 +31,7 @@
             {{-- Hero Image --}}
             <div class="relative">
                 <img
-                    src="https://images.unsplash.com/photo-1516483638261-f4dbaf036963?w=1000"
+                    src="https://upload.wikimedia.org/wikipedia/commons/8/82/Playa_quemado_Alhoceima_2024.jpg?utm_source=en.wikipedia.org&utm_campaign=index&utm_content=original"
                     alt="Mediterranean coastal destination"
                     class="w-full h-[320px] md:h-[420px] object-cover rounded-3xl shadow-xl"
                 >
