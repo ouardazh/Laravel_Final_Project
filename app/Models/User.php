@@ -20,6 +20,7 @@ class User extends Authenticatable
         'country',
         'photo',
         'proof_document',
+        'is_approved',
     ];
 
     protected $hidden = [

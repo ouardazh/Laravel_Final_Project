@@ -241,7 +241,7 @@
                     <div class="rounded-2xl border border-blue-100 bg-blue-50 p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-md">
                         <div class="flex items-center justify-between">
                             <p class="text-sm font-semibold text-blue-700">
-                                BackHome Commission (8%)
+                                BlueNest Commission (8%)
                             </p>
                             <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-blue-600">
                                 <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -293,7 +293,7 @@
 
                         <p class="mt-2 text-sm leading-7 text-slate-500">
                             Monitor reservations, owner activity and platform revenue.
-                            BackHome earns an 8% commission on confirmed bookings.
+                            BlueNest earns an 8% commission on confirmed bookings.
                             Completed bookings are also included in the cumulative commission calculation.
                         </p>
                     </div>

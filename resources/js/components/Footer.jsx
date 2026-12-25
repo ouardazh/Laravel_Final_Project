@@ -5,7 +5,7 @@ export default function Footer() {
 
                 <div className="md:col-span-2">
                     <h2 className="text-3xl font-bold text-blue-400">
-                        BackHome
+                        BlueNest
                     </h2>
 
                     <p className="mt-4 max-w-md leading-7 text-slate-400">
@@ -35,7 +35,7 @@ export default function Footer() {
 
                     <ul className="space-y-3 text-slate-400">
                         <li>Al Hoceima, Morocco</li>
-                        <li>contact@backhome.ma</li>
+                        <li>contact@BlueNest.ma</li>
                         <li>+212 600 000 000</li>
                     </ul>
                 </div>

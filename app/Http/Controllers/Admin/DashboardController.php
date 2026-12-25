@@ -34,7 +34,7 @@ class DashboardController extends Controller
             'completed',
         ])->sum('total');
 
-        // BackHome Commission: 8%
+        // BlueNest Commission: 8%
         $commissionRate = 0.08;
         $totalCommission = $totalBookingValue * $commissionRate;
 
