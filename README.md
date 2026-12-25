@@ -24,40 +24,33 @@ BlueNest aims to solve these problems by providing a centralized platform where 
 
 Explore apartments, discover neighborhoods, and find your perfect stay in Al Hoceima.
 
-<img 
-  src="docs/screenshots/homepage.png" 
-  alt="BlueNest Homepage" 
-  width="600" 
-  height="350"
->
+<p align="center">
+  <img src="docs/screenshots/homepage.png" alt="BlueNest Homepage" width="600" height="350">
+</p>
 
 ### 📝 Register Page
 
 Create an account and join BlueNest.
 
-<img 
-  src="docs/screenshots/register.png" 
-  alt="BlueNest Register" 
-  width="600" 
-  height="350"
->
+<p align="center">
+  <img src="docs/screenshots/register.png" alt="BlueNest Register" width="600" height="350">
+</p>
 
 ### 📅 Owner Reservations
 
 Manage reservations, booking statuses, deposits, and payments.
 
-<img 
-  src="docs/screenshots/owner-reservations.png" 
-  alt="Owner Reservations" 
-  width="600" 
-  height="350"
->
+<p align="center">
+  <img src="docs/screenshots/owner-reservations.png" alt="Owner Reservations" width="600" height="350">
+</p>
 
 ### 🛡️ Admin Neighborhood Management
 
 Add, edit, and manage neighborhoods available on BlueNest.
 
-![Admin Neighborhoods](docs/screenshots/admin-neighborhoods.png)
+<p align="center">
+  <img src="docs/screenshots/admin-neighborhoods.png" alt="Admin Neighborhoods" width="600" height="350">
+</p>
 
 ---
 
